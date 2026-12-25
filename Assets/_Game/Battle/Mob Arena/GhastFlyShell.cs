@@ -18,8 +18,8 @@ public sealed class GhastFlyShell : MonoBehaviour
     private GameObject _moneyPrefab, _fireballPrefab;
 
     private float _timerCreateShell;
+    private float _timerStay = 1;
     private bool _isSpawnedMoney;
-    private bool _isSpawnedEmpty;
     private int _spawnedCounter;
     private List<GameObject> _createdShells = new();
 
@@ -51,6 +51,12 @@ public sealed class GhastFlyShell : MonoBehaviour
         {
             if (_createdShells.Count > 0)
             {
+                if (_timerStay > 0)
+                {
+                    _timerStay -= Time.deltaTime;
+                    return;
+                }
+                
                 foreach (var shell in _createdShells)
                 {
                     shell.GetComponent<MoveShell>().SetSpeed(5);
@@ -75,7 +81,7 @@ public sealed class GhastFlyShell : MonoBehaviour
                 if (randomCount == 5)
                     randomCount = 0;
             }
-            else if (_spawnedCounter > 7)
+            else if (_spawnedCounter > 5)
             {
                 randomCount = 5;
             }
@@ -87,17 +93,10 @@ public sealed class GhastFlyShell : MonoBehaviour
             
             var prefab = randomCount == 5 ? _moneyPrefab : _fireballPrefab;
 
-            if (randomCount != 4 || _isSpawnedEmpty)
-            {
-                var shell = Instantiate(prefab, _ghast.position, Quaternion.identity, transform);
-                shell.GetComponent<MoveShell>().SetSpeed(0);
-                _createdShells.Add(shell);
-                shell.SetActive(true);
-            }
-            else
-            {
-                _isSpawnedEmpty = true;
-            }
+            var shell = Instantiate(prefab, _ghast.position, Quaternion.identity, transform);
+            shell.GetComponent<MoveShell>().SetSpeed(0);
+            _createdShells.Add(shell);
+            shell.SetActive(true);
             
             _spawnedCounter++;
             _timerCreateShell = CREATE_SHELL_DURATION;

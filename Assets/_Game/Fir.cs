@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class Fir : BannedUsable
 {
     protected override int _id => 14;
-    protected override string _message => "/f0Привет.";
+    protected override string _message => "/f0Наконец-то я нашел укромное местечко.";
 
     private bool _isSpeak;
     
@@ -20,32 +20,46 @@ public sealed class Fir : BannedUsable
             GetComponent<SpriteRenderer>().flipX = transform.position.x > Player.Instance.transform.position.x;
             Player.Instance.enabled = false;
 
-            if (Stats.Instance.Data[5] == 0)
+            if (Stats.Instance.Data[99] == 1)
+            {
+                EffectHelper.StartDialogueEffect(transform);
+                    
+                yield return DialogueWindow.StartDialogue(new string[]
+                {
+                    "/n0Прости мне некогда с тобой говорить.<delay=0.5>*Я спидраню!",
+                    "/f0Но ты ведь сам подошел.",
+                }, false); 
+            }
+            else if (Stats.Instance.Data[5] == 0)
             {
                 if (!_isSpeak)
                 {
+                    EffectHelper.StartDialogueEffect(transform);
+                    
                     yield return DialogueWindow.StartDialogue(new string[]
                     {
-                        "/n0Чувак, ты не видел Херобрина?",
-                        "/f0Он пошел вниз, чувак.",
-                        "/n0Спасибо, чувак.",
-                        "/f0Пожалуйста, чувак.",
+                        "/f0Наконец-то я нашел укромное местечко.",
+                        "/f0И теперь могу послушать музыку.",
                     }, false);
 
                     _isSpeak = true;
                 }
                 else
                 {
+                    EffectHelper.StartDialogueEffect(transform);
+                    
                     yield return DialogueWindow.StartDialogue(new string[]
                     {
-                        "/n0ЧУВАААК.",
-                        "/f0ЧУВАААК.",
+                        "/f0Я люблю хип-хоп.",
                     }, false);
                 }
             }
             else
             {
-                yield return DialogueWindow.StartDialogue(new string[] { "/f0Удачи тебе с Херобрином." }, false);
+                yield return DialogueWindow.StartDialogue(new string[]
+                {
+                    "/f0Удачи тебе с Херобрином."
+                }, false);
             }
 
             Player.Instance.enabled = true;

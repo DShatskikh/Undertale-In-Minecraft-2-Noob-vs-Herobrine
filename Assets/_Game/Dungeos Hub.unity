@@ -7764,6 +7764,7 @@ GameObject:
   - component: {fileID: 768556072}
   - component: {fileID: 768556075}
   - component: {fileID: 768556074}
+  - component: {fileID: 768556076}
   m_Layer: 0
   m_Name: Cat
   m_TagString: Untagged
@@ -7905,6 +7906,18 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.25, y: 0.6875}
   m_EdgeRadius: 0
+--- !u!114 &768556076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768556071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2d55abff6c64ca0a6f7ecabaf735a47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &770295024
 GameObject:
   m_ObjectHideFlags: 0

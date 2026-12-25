@@ -665,7 +665,7 @@ TextureImporter:
         width: 25
         height: 34
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -674,6 +674,292 @@ TextureImporter:
       bones: []
       spriteID: de03888d764cdbc45a3858199a04bbac
       internalID: 681594876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_24
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 71
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92b70aaf0c87b0241aa2dd3c9bcd3ac4
+      internalID: 1529393161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_25
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 90
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efcb16af7a711f54885a097f31afa58a
+      internalID: -1409486830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_26
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 87
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: 0.8845861, y: 0.3044209}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96157cd9892d3794e90ebd1ab013a5ab
+      internalID: 1712057856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_27
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1153
+        width: 49
+        height: 22
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d25cad041243c04f9116faebceb5688
+      internalID: 896041134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_28
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 1114
+        width: 25
+        height: 35
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 745bafb5d315ffb4a86144a869e6977a
+      internalID: 641329026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_29
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1179
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed14959dc11b33d45b260f86819ebe1c
+      internalID: 1553247331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_30
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 1152
+        width: 28
+        height: 39
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0f89457aa83e834d9d7cffe48b717b6
+      internalID: -2085599316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_31
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 1166
+        width: 17
+        height: 6
+      alignment: 9
+      pivot: {x: 0.83555067, y: 0.49121094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dce891731220b074e920c5aeb54acb50
+      internalID: -1555434651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_32
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 1173
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ed1a76a2cfe89942ada2a534076ae3d
+      internalID: -947748152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_33
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 1182
+        width: 14
+        height: 16
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 191cc12916f5b544c99168aeff85c54f
+      internalID: -103013329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_34
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 1185
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d67ebd4a955a3424cb07044f1f07f33d
+      internalID: 734994253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_35
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 1190
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfeeea8d289a4594aa62a418f326c159
+      internalID: 1629079566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intro_36
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 1186
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 333152dab4011a74a8ae3d9fc31b8d9f
+      internalID: 1744091602
       vertices: []
       indices: 
       edges: []
@@ -709,7 +995,20 @@ TextureImporter:
       Intro_21: -2011251917
       Intro_22: 360095442
       Intro_23: 1258005554
+      Intro_24: 1529393161
+      Intro_25: -1409486830
+      Intro_26: 1712057856
+      Intro_27: 896041134
+      Intro_28: 641329026
+      Intro_29: 1553247331
       Intro_3: 396307197612213772
+      Intro_30: -2085599316
+      Intro_31: -1555434651
+      Intro_32: -947748152
+      Intro_33: -103013329
+      Intro_34: 734994253
+      Intro_35: 1629079566
+      Intro_36: 1744091602
       Intro_4: 5168668752246375726
       Intro_5: -1776448806
       Intro_6: -417385508

@@ -317,6 +317,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Icons_8
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 22
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 272bdabe08aa0cf428d7b97f73181241
+      internalID: 1937151863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -339,6 +361,7 @@ TextureImporter:
       Icons_5: -413973651
       Icons_6: 1328048746
       Icons_7: 1225759152
+      Icons_8: 1937151863
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

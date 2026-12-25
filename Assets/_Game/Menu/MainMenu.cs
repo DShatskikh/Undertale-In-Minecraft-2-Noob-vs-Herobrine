@@ -1,514 +1,456 @@
-using System;
-using TMPro;
-using UnityEngine;
-using UnityEngine.SceneManagement;
 
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+using YG;
+
+[RequireComponent(typeof(UIDocument))]
 public sealed class MainMenu : MonoBehaviour
 {
-    [SerializeField]
-    private GameObject _main, _server, _quest;
-
-    [SerializeField]
-    private bool _isMain, _isServer, _isQuest, _isBackgroundRight, _isServerSelected, _isServerDelete, _isServerAllDelete;
-    
-    [SerializeField]
-    private int _mainIndex, _serverIndex, _selectedServerIndex, _serverDeleteIndex, _serverAllDeleteIndex;
-
-    [SerializeField]
-    private Transform _heart, _background;
-
-    [SerializeField]
-    private GameObject[] _mainIcons, _serverFrames;
-
-    [SerializeField]
-    private GameObject _serverIcon;
-    
-    [SerializeField]
-    private AudioSource _sfxSelect, _sfxClick;
-
-    [SerializeField]
-    private TextButton[] _mainButtons, _serverButtons, _questButtons, _serverSelectButtons, _serverDeleteButtons, 
-        _serverAllDeleteButtons;
-
-    [SerializeField]
-    private GameObject _developerServerNotAvailable, _developerServerAvailable;
-    
-    [SerializeField]
-    private GameObject _serverDelete, _serverAllDelete;
-    
-    private bool _isAccessDeveloper = Meta.Instance.IsEndTheatre;
-    
-    private void Start()
+    private enum Page
     {
-        _selectedServerIndex = -1;
+        Home,
+        Servers,
+        Quests,
+        Mail,
+        Settings,
+        ResetRun,
+        ResetAll
+    }
 
-        ToggleSelectedServerButtons(false);
-        
-        _mainButtons[0].Click += OnClickPlay;
-        _mainButtons[1].Click += OnClickQuest;
-        _mainButtons[2].Click += OnClickURL;
-        
-        _serverButtons[0].Click += () => OnClickServer(0);
-        _serverButtons[1].Click += () => OnClickServer(1);
-        _serverButtons[2].Click += OnClickExit;
-        
-        _serverSelectButtons[0].Click += () => OnClickServerAction(0);
-        _serverSelectButtons[1].Click += () => OnClickServerAction(1);
-        _serverSelectButtons[2].Click += () => OnClickServerAction(2);
-        
-        _questButtons[0].Click += OnClickExit;
-        
-        _developerServerNotAvailable.SetActive(!_isAccessDeveloper);
-        _developerServerAvailable.SetActive(_isAccessDeveloper);
+    private static readonly (string Title, string Text)[] Letters =
+    {
+        ("Поговори с торговцем", "Хочешь найти секретный квест? Поговори с торговцем, а потом отправляйся на заброшенный спавн. Удачи!"),
+        ("После бана", "Не расстраивайся из-за бана. Это ещё не конец: впереди ещё несколько концовок. Я в тебя верю!"),
+        ("Ещё один шанс", "Бан ещё не конец. Попробуй пройти игру другим путём и не забудь согласиться с котом."),
+        ("Финишная прямая", "Не ожидал, что ты зайдёшь так далеко. Пройди игру ещё раз, чтобы увидеть, чем всё закончится."),
+        ("Сервер снова работает", "Я починил сервер разработчика. Теперь к нему можно подключиться через меню серверов.")
+    };
 
-        _serverDeleteButtons[0].Click += () => OnClickServerDelete(0);
-        _serverDeleteButtons[1].Click += () => OnClickServerDelete(1);
-        
-        _serverAllDeleteButtons[0].Click += () => OnClickServerAllDelete(0);
-        _serverAllDeleteButtons[1].Click += () => OnClickServerAllDelete(1);
+    [SerializeField] private StyleSheet _styleSheet;
+    [SerializeField] private Sprite _landscape;
+    [SerializeField] private AudioSource _sfxSelect;
+    [SerializeField] private AudioSource _sfxClick;
+
+    private readonly List<Button> _buttons = new();
+    private UIDocument _document;
+    private VisualElement _layout;
+    private ScrollView _scroll;
+    private Page _page;
+    private Button _selected;
+    private int _lastActionFrame = -1;
+    private bool _launching;
+
+    private bool CanInteract => isActiveAndEnabled && !_launching && _lastActionFrame != Time.frameCount
+        && !YG2.isPauseGame && !YG2.nowAdsShow;
+
+    private IEnumerator Start()
+    {
+        if (!YG2.isSDKEnabled)
+            yield return new WaitUntil(() => YG2.isSDKEnabled);
+
+        Stats.Instance ??= Stats.GetDefault();
+        Meta.Instance ??= Meta.GetDefault();
+        var wasInMenu = Stats.Instance.IsInMenu;
+        Stats.Instance.IsInMenu = true;
+        if (UpdateLetters() || !wasInMenu)
+            SaveManager.Save();
+
+        _document = GetComponent<UIDocument>();
+        var root = _document.rootVisualElement;
+        root.styleSheets.Add(_styleSheet);
+        root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
+        root.RegisterCallback<NavigationSubmitEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
+        root.RegisterCallback<GeometryChangedEvent>(evt => SetCompact(evt.newRect.width));
+        Show(Page.Home);
+        YG2.InterstitialAdvShow();
     }
 
     private void Update()
     {
-        if (!_isBackgroundRight)
+        var input = InputManager.Instance;
+        if (!input || _selected == null || !CanInteract)
+            return;
+
+        if (input.IsCancelDown && _page != Page.Home)
         {
-            if (_background.transform.position.x < 8)
-            {
-                _background.position = _background.position.AddX(Time.deltaTime / 2);
-            }
-            else
-            {
-                _isBackgroundRight = true;
-            }
-        }
-        else
-        {
-            if (_background.transform.position.x > -8)
-            {
-                _background.position = _background.position.AddX(-Time.deltaTime / 2);
-            }
-            else
-            {
-                _isBackgroundRight = false;
-            }
-        }
-        
-        if (_isMain)
-        {
-            if (InputManager.Instance.VerticalDown)
-            {
-                _sfxSelect.Play();
-                
-                if (InputManager.Instance.Vertical > 0)
-                {
-                    _mainIndex--;
-                }
-                else
-                {
-                    _mainIndex++;
-                }
-            }
-
-            if (InputManager.Instance.IsSubmitDown)
-            {
-                if (_mainIndex == 0)
-                {
-                    OnClickPlay();
-                }
-                else if (_mainIndex == 1)
-                {
-                    OnClickQuest();
-                }
-                else
-                {
-                    OnClickURL();
-                }
-            }
-
-            if (_mainIndex > 2)
-                _mainIndex = 0;
-
-            if (_mainIndex < 0)
-                _mainIndex = 2;
-
-            _heart.position = _mainIndex switch
-            {
-                0 => new Vector2(-2.24f, 0.88f),
-                1 => new Vector2(-2.24f, -0.32f),
-                2 => new Vector2(-2.24f, -1.51f),
-            };
-
-            foreach (var mainIcon in _mainIcons)
-            {
-                mainIcon.SetActive(true);
-            }
-            
-            _mainIcons[_mainIndex].SetActive(false);
-        }
-        else if (_isServer)
-        {
-            if (InputManager.Instance.VerticalDown)
-            {
-                _sfxSelect.Play();
-                
-                if (InputManager.Instance.Vertical > 0)
-                {
-                    _serverIndex--;
-                }
-                else
-                {
-                    _serverIndex++;
-                }
-            }
-            
-            if (InputManager.Instance.IsSubmitDown)
-            {
-                if (_serverIndex == 2)
-                {
-                    OnClickExit();
-                }
-                else if (_serverIndex == 0)
-                {
-                    OnClickServer(0);
-                }
-                else
-                {
-                    OnClickServer(1);
-                }
-            }
-            
-            if (_serverIndex > 2)
-                _serverIndex = 2;
-
-            if (_serverIndex < 0)
-                _serverIndex = 0;
-            
-            _heart.position = _serverIndex switch
-            {
-                0 => new Vector2(-5.81f, 3.01f),
-                1 => new Vector2(-5.81f, 1.29f),
-                2 => new Vector2(-2.22f, -4.09f),
-            };
-
-            _serverIcon.SetActive(_serverIndex != 2);
-        }
-        else if (_isServerSelected)
-        {
-            foreach (var frame in _serverFrames)
-            {
-                frame.SetActive(false);
-            }
-            
-            if (_serverIndex == 0)
-            {
-                _serverFrames[0].SetActive(true);
-            }
-            else if (_serverIndex == 1)
-            {
-                _serverFrames[1].SetActive(true);
-            }
-            
-            if (InputManager.Instance.HorizontalDown)
-            {
-                _sfxSelect.Play();
-                
-                if (InputManager.Instance.Horizontal > 0)
-                {
-                    _selectedServerIndex++;
-                }
-                else
-                {
-                    _selectedServerIndex--;
-                }
-            }
-
-            if (InputManager.Instance.IsSubmitDown)
-            {
-                OnClickServerAction(_selectedServerIndex);
-            }
-
-            if (_selectedServerIndex > 2)
-                _selectedServerIndex = 0;
-
-            if (_selectedServerIndex < 0)
-                _selectedServerIndex = 2;
-            
-            _heart.position = _selectedServerIndex switch
-            {
-                0 => new Vector3(-4.67999983f, -2.48000002f, 0),
-                1 => new Vector3(-0.765f, -2.48000002f, 0),
-                2 => new Vector3(3.215f, -2.48000002f, 0),
-            };
-        }
-        else if (_isQuest)
-        {
-            _heart.position = new Vector2(-2.22f, -4.09f);
-            
-            if (InputManager.Instance.IsSubmitDown)
-            {
-                OnClickExit();
-            }
-        }
-        else if (_isServerDelete)
-        {
-            if (InputManager.Instance.HorizontalDown)
-            {
-                _sfxSelect.Play();
-                
-                if (InputManager.Instance.Horizontal > 0)
-                {
-                    _serverDeleteIndex++;
-                }
-                else
-                {
-                    _serverDeleteIndex--;
-                }
-            }
-            
-            if (InputManager.Instance.IsSubmitDown)
-            {
-                OnClickServerDelete(_serverDeleteIndex);
-            }
-            
-            if (_serverDeleteIndex > 1)
-                _serverDeleteIndex = 0;
-
-            if (_serverDeleteIndex < 0)
-                _serverDeleteIndex = 1;
-            
-            _heart.position = _serverDeleteIndex switch
-            {
-                0 => new Vector3(-3.54f, -2.47f, 0),
-                1 => new Vector3(0.84f, -2.47f, 0)
-            };
-        }
-        else if (_isServerAllDelete)
-        {
-            if (InputManager.Instance.HorizontalDown)
-            {
-                _sfxSelect.Play();
-                
-                if (InputManager.Instance.Horizontal > 0)
-                {
-                    _serverAllDeleteIndex++;
-                }
-                else
-                {
-                    _serverAllDeleteIndex--;
-                }
-            }
-            
-            if (InputManager.Instance.IsSubmitDown)
-            {
-                OnClickServerAllDelete(_serverAllDeleteIndex);
-            }
-            
-            if (_serverAllDeleteIndex > 1)
-                _serverAllDeleteIndex = 0;
-
-            if (_serverAllDeleteIndex < 0)
-                _serverAllDeleteIndex = 1;
-            
-            _heart.position = _serverAllDeleteIndex switch
-            {
-                0 => new Vector3(-3.54f, -2.47f, 0),
-                1 => new Vector3(0.84f, -2.47f, 0)
-            };
-        }
-    }
-
-    private void OnClickServerAllDelete(int index)
-    {
-        _serverAllDeleteIndex = index;
-
-        if (_serverAllDeleteIndex == 0)
-        {
-            
-        }
-        else
-        {
-            _isServerSelected = true;
-            _server.SetActive(true);
-            _isServerAllDelete = false;
-            _serverAllDelete.SetActive(false);
-        }
-    }
-    
-    private void OnClickServerDelete(int index)
-    {
-        _serverDeleteIndex = index;
-
-        if (_serverDeleteIndex == 0)
-        {
-            
-        }
-        else
-        {
-            _isServerSelected = true;
-            _server.SetActive(true);
-            _isServerDelete = false;
-            _serverDelete.SetActive(false);
-        }
-    }
-
-    private void OnClickURL()
-    {
-        Application.OpenURL("https://yandex.ru/games/developer/60379");
-    }
-
-    private void OnClickServer(int index)
-    {
-        if (index == 1 && !Meta.Instance.IsEndTheatre)
-        {
+            _sfxClick.Play();
+            GoBack();
             return;
         }
-        
-        _selectedServerIndex = 0;
-        _serverIndex = index;
-        _isServer = false;
-        _isServerSelected = true;
-        
-        ToggleSelectedServerButtons(true);
+
+        if (input.VerticalDown && input.Vertical != 0)
+            MoveSelection(input.Vertical > 0 ? -1 : 1);
+        else if (input.HorizontalDown && input.Horizontal != 0)
+            MoveSelection(input.Horizontal > 0 ? 1 : -1);
+
+        if (input.IsSubmitDown && _selected != null)
+            Activate(_selected);
     }
 
-    private void OnClickServerAction(int index)
+    private void Show(Page page, string focus = null)
     {
-        if (!_isServerSelected)
+        _page = page;
+        _lastActionFrame = Time.frameCount;
+        _buttons.Clear();
+        _selected = null;
+
+        var root = _document.rootVisualElement;
+        root.Clear();
+        _layout = Element(root, "menu");
+        SetCompact(root.resolvedStyle.width);
+
+        if (page == Page.Home)
+        {
+            BuildHome();
+        }
+        else
+        {
+            var panel = Element(_layout, "menu-panel");
+            var header = Element(panel, "menu-header");
+            var back = AddButton(header, "back", "‹ Назад", GoBack, "menu-back");
+            Label(header, page switch
+            {
+                Page.Servers => "Серверы",
+                Page.Quests => "Квесты",
+                Page.Mail => "Почта",
+                Page.Settings => "Настройки",
+                Page.ResetRun => "Удалить сохранение?",
+                Page.ResetAll => "Сбросить весь прогресс?",
+                _ => string.Empty
+            }, "menu-heading");
+
+            _scroll = new ScrollView
+            {
+                name = "page-content",
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden
+            };
+            _scroll.AddToClassList("menu-page-content");
+            panel.Add(_scroll);
+
+            _buttons.Remove(back);
+            switch (page)
+            {
+                case Page.Servers:
+                    BuildServers();
+                    break;
+                case Page.Quests:
+                    BuildQuests();
+                    break;
+                case Page.Mail:
+                    BuildMail();
+                    break;
+                case Page.Settings:
+                    BuildSettings();
+                    break;
+                case Page.ResetRun:
+                case Page.ResetAll:
+                    BuildReset(page == Page.ResetAll);
+                    break;
+            }
+            _buttons.Add(back);
+        }
+
+        var requested = focus == null ? null : _buttons.Find(button => button.name == focus);
+        Select(requested ?? _buttons[0]);
+    }
+
+    private void BuildHome()
+    {
+        var home = Element(_layout, "menu-home");
+        var hero = Element(home, "menu-hero");
+        var art = Element(hero, "menu-art");
+        art.style.backgroundImage = new StyleBackground(_landscape);
+        var title = Element(hero, "menu-title-block");
+        Label(title, "АНДЕРТЕЙЛ В МАЙНКРАФТЕ", "menu-kicker");
+        Label(title, "Нубик против\nХеробрина", "menu-title");
+
+        _scroll = null;
+        var actions = Element(home, "menu-actions");
+        var hasSave = SaveManager.IsSave();
+        Label(actions, hasSave ? "Сохранение найдено" : "Начните историю с битвы с Админом", "menu-status");
+        AddButton(actions, "play", hasSave ? "Продолжить" : "Новая игра", LaunchGame, "menu-primary");
+        AddButton(actions, "servers", "Серверы", () => Show(Page.Servers));
+        AddButton(actions, "quests", "Квесты", () => Show(Page.Quests));
+        var unread = Meta.Instance.Messages.Count(message => !message.IsRead);
+        AddButton(actions, "mail", unread == 0 ? "Почта" : $"Почта · {unread} новых", OpenMail);
+        AddButton(actions, "settings", "Настройки", () => Show(Page.Settings));
+        AddButton(actions, "other-games", "Другие игры ↗",
+            () => Application.OpenURL("https://yandex.ru/games/developer/60379"), "menu-secondary");
+    }
+
+    private void BuildServers()
+    {
+        var main = Card(_scroll, "KystikCraft", "Основная история");
+        AddButton(main, "connect-main", SaveManager.IsSave() ? "Продолжить" : "Подключиться",
+            LaunchGame, "menu-primary");
+
+        var developerUnlocked = Meta.Instance.IsEndTheatre;
+        var developer = Card(_scroll, "Сервер разработчика",
+            developerUnlocked ? null : "Откроется после завершения театра.");
+        if (developerUnlocked)
+            AddButton(developer, "connect-developer", "Подключиться", LaunchDeveloperRoom);
+
+        if (SaveManager.IsSave())
+            AddButton(_scroll, "reset-run", "Удалить сохранение",
+                () => Show(Page.ResetRun, "back"), "menu-danger-outline");
+    }
+
+    private void BuildQuests()
+    {
+        var meta = Meta.Instance;
+        AddQuest("Основная история", meta.IsEndPacifist || meta.IsEndGenocide);
+        AddQuest("Заброшенный спавн", meta.IsEndOldSpawn);
+        AddQuest("Секрет разработчика", meta.IsEndEvil);
+        AddQuest("Театр", meta.IsEndTheatre);
+    }
+
+    private void AddQuest(string title, bool complete)
+    {
+        var row = Element(_scroll, "menu-quest");
+        Label(row, title, "menu-quest-title");
+        Label(row, complete ? "Пройдено" : "Впереди", complete ? "menu-complete" : "menu-muted");
+    }
+
+    private void BuildMail()
+    {
+        var messages = Meta.Instance.Messages;
+        if (messages.Count == 0)
+        {
+            Card(_scroll, "Писем пока нет", "Новые письма появляются по мере прохождения игры.");
             return;
-        
-        _selectedServerIndex = index;
-        
-        if (_serverIndex == 0)
+        }
+
+        for (var i = messages.Count - 1; i >= 0; i--)
         {
-            if (_selectedServerIndex == 0)
-            {
-                if (Stats.Instance.Data[0] == 1) // Загружаем
-                {
-                    SwitchingLevel.SwitchingNotWorld();
-                }
-                else // Новая игра
-                {
-                    SceneManager.LoadScene("Intro", LoadSceneMode.Single);
-                }
-            }
-            else if (_selectedServerIndex == 1) // Stats.Instance.Data[0] == 1
-            {
-                _isServerSelected = false;
-                _server.SetActive(false);
-                _isServerDelete = true;
-                _serverDelete.SetActive(true);
-            }
-            else if (_selectedServerIndex == 2)
-            {
-                _isServerSelected = false;
-                _server.SetActive(false);
-                _isServerAllDelete = true;
-                _serverAllDelete.SetActive(true);
-            }
+            var index = messages[i].Index;
+            var (title, text) = index >= 0 && index < Letters.Length
+                ? Letters[index]
+                : ("Письмо из другой версии", "Текст этого письма недоступен.");
+            Card(_scroll, title, text);
+        }
+    }
+
+    private void BuildSettings()
+    {
+        var sound = Card(_scroll, "Громкость", null);
+        var row = Element(sound, "menu-sound");
+        AddButton(row, "volume-down", "−", () => ChangeVolume(-5), "menu-step").tooltip = "Тише";
+        Label(row, VolumeText(), "menu-volume").name = "volume-value";
+        AddButton(row, "volume-up", "+", () => ChangeVolume(5), "menu-step").tooltip = "Громче";
+
+        AddButton(_scroll, "reset-all", "Сбросить весь прогресс",
+            () => Show(Page.ResetAll, "back"), "menu-danger-outline");
+    }
+
+    private void BuildReset(bool all)
+    {
+        Card(_scroll, "Действие нельзя отменить", all
+            ? "Будут удалены сохранение, концовки, письма и доступ к серверу разработчика. Громкость сохранится."
+            : "Текущая игра начнётся заново. Пройденные концовки, письма и доступ к серверу разработчика сохранятся.");
+        AddButton(_scroll, "confirm-reset", all ? "Да, сбросить всё" : "Да, удалить сохранение",
+            () => ResetProgress(all), "menu-danger");
+        AddButton(_scroll, "cancel-reset", "Отмена", GoBack, "menu-secondary");
+    }
+
+    private void GoBack()
+    {
+        switch (_page)
+        {
+            case Page.Servers:
+                Show(Page.Home, "servers");
+                break;
+            case Page.Quests:
+                Show(Page.Home, "quests");
+                break;
+            case Page.Mail:
+                Show(Page.Home, "mail");
+                break;
+            case Page.Settings:
+                Show(Page.Home, "settings");
+                break;
+            case Page.ResetRun:
+                Show(Page.Servers, "reset-run");
+                break;
+            case Page.ResetAll:
+                Show(Page.Settings, "reset-all");
+                break;
+        }
+    }
+
+    private void ResetProgress(bool all)
+    {
+        Stats.Instance = Stats.GetDefault();
+        Stats.Instance.IsInMenu = true;
+        if (all)
+        {
+            var volume = Meta.Instance.Volume;
+            Meta.Instance = Meta.GetDefault();
+            Meta.Instance.Volume = volume;
         }
         else
         {
-            if (_selectedServerIndex == 0)
-            {
-                if (!_isAccessDeveloper)
-                    return;
-        
-                SwitchingLevel.SwitchingNotWorld("Developer Room", new Vector3(0, -8.519996f, 0));
-            }
+            Meta.Instance.ResetAnalytics();
         }
+
+        SaveManager.Save();
+        Show(Page.Home, "play");
     }
 
-    private void OnClickPlay()
+    private bool UpdateLetters()
     {
-        _sfxClick.Play();
-        
-        _isMain = false;
-        _isServer = true;
-                
-        _main.SetActive(false);
-        _server.SetActive(true);
-        
-        _mainIndex = 0;
+        var meta = Meta.Instance;
+        meta.Messages ??= new List<Meta.Message>();
+        var previousCount = meta.Messages.Count;
+        var finishedMain = meta.IsEndPacifist || meta.IsEndGenocide;
+        if (finishedMain && !meta.IsEndOldSpawn)
+            meta.AddMessage(0);
+        if (!finishedMain && meta.IsEndOldSpawn)
+            meta.AddMessage(1);
+        if (finishedMain && meta.IsEndOldSpawn && !meta.IsMessage(1))
+            meta.AddMessage(2);
+        if (meta.IsEndEvil)
+            meta.AddMessage(3);
+        if (meta.IsEndTheatre)
+            meta.AddMessage(4);
+
+        return meta.Messages.Count != previousCount;
     }
 
-    private void OnClickQuest()
+    private void OpenMail()
     {
-        _sfxClick.Play();
-        
-        _isMain = false;
-        _isServer = false;
-        _isQuest = true;
-                
-        _main.SetActive(false);
-        _server.SetActive(false);
-        _quest.SetActive(true);
-        
-        _mainIndex = 1;
-    }
-
-    private void OnClickExit()
-    {
-        _sfxClick.Play();
-        
-        _isMain = true;
-        _isServer = false;
-        _isQuest = false;
-        _isServerSelected = false;
-
-        ToggleSelectedServerButtons(false);
-        
-        _main.SetActive(true);
-        _server.SetActive(false);
-        _quest.SetActive(false);
-
-        _serverIndex = 2;
-    }
-
-    private void ToggleSelectedServerButtons(bool isSelected)
-    {
-        if (isSelected)
+        var messages = Meta.Instance.Messages;
+        var changed = false;
+        for (var i = 0; i < messages.Count; i++)
         {
-            for (var i = 0; i < _serverSelectButtons.Length; i++)
-            {
-                if (_serverIndex == 0)
-                {
-                    if (i == 1 && Stats.Instance.Data[0] == 1)
-                        continue;
-                    
-                    if (i == 2) // && Meta.Instance.IsEndTheatre
-                        continue;
-                }
-                
-                if (_serverIndex == 1 && i != 0)
-                {
-                    continue;
-                }
-                
-                var serverSelectButton = _serverSelectButtons[i];
-                serverSelectButton.GetComponent<SpriteRenderer>().color = Color.white;
+            var message = messages[i];
+            if (message.IsRead)
+                continue;
 
-                serverSelectButton.GetComponentsInChildren<SpriteRenderer>()[1].color
-                    = serverSelectButton.GetComponentsInChildren<SpriteRenderer>()[1].color.SetA(1f);
-
-                serverSelectButton.GetComponentsInChildren<TextMeshPro>()[0].color
-                    = serverSelectButton.GetComponentsInChildren<TextMeshPro>()[0].color.SetA(1f);
-            }
+            message.IsRead = true;
+            messages[i] = message;
+            changed = true;
         }
-        else
+
+        if (changed)
+            SaveManager.Save();
+        Show(Page.Mail);
+    }
+
+    private void ChangeVolume(int delta)
+    {
+        var previousVolume = Meta.Instance.Volume;
+        VolumeSlider.SetVolume(previousVolume + delta);
+        if (Meta.Instance.Volume == previousVolume)
+            return;
+
+        SaveManager.Save();
+        _document.rootVisualElement.Q<Label>("volume-value").text = VolumeText();
+    }
+
+    private static string VolumeText() => $"{Mathf.RoundToInt(Meta.Instance.Volume)}%";
+
+    private void LaunchGame()
+    {
+        _launching = true;
+        Stats.Instance.IsInMenu = false;
+        SaveManager.Save();
+        Bootstrap.LoadGame();
+    }
+
+    private void LaunchDeveloperRoom()
+    {
+        _launching = true;
+        SwitchingLevel.SwitchingNotWorld("Developer Room", new Vector3(0, -8.519996f, 0));
+    }
+
+    private void SetCompact(float width)
+    {
+        _layout?.EnableInClassList("menu-compact", width > 0 && width < 780);
+    }
+
+    private void MoveSelection(int direction)
+    {
+        if (_buttons.Count == 1 && _scroll != null && _page is Page.Mail or Page.Quests)
         {
-            foreach (var frame in _serverFrames)
-            {
-                frame.SetActive(false);
-            }
-            
-            foreach (var serverSelectButton in _serverSelectButtons)
-            {
-                serverSelectButton.GetComponent<SpriteRenderer>().color = Color.gray;
-                serverSelectButton.GetComponentsInChildren<SpriteRenderer>()[1].color
-                    = serverSelectButton.GetComponentsInChildren<SpriteRenderer>()[1].color.SetA(0.5f);
-                serverSelectButton.GetComponentsInChildren<TextMeshPro>()[0].color
-                    = serverSelectButton.GetComponentsInChildren<TextMeshPro>()[0].color.SetA(0.5f);
-            }
+            var slider = _scroll.verticalScroller;
+            slider.value += direction * 92f;
+            return;
         }
+
+        var index = (_buttons.IndexOf(_selected) + direction + _buttons.Count) % _buttons.Count;
+        var next = _buttons[index];
+        if (next != _selected)
+        {
+            _sfxSelect.Play();
+            Select(next);
+            if (_scroll != null && _scroll.Contains(next))
+                _scroll.ScrollTo(next);
+        }
+    }
+
+    private void Select(Button button)
+    {
+        if (_selected != null)
+            _selected.RemoveFromClassList("menu-selected");
+        _selected = button;
+        _selected.AddToClassList("menu-selected");
+        _selected.Focus();
+    }
+
+    private void Activate(Button button)
+    {
+        if (!CanInteract || !_buttons.Contains(button))
+            return;
+
+        _lastActionFrame = Time.frameCount;
+        Select(button);
+        _sfxClick.Play();
+        ((Action)button.userData).Invoke();
+    }
+
+    private Button AddButton(VisualElement parent, string name, string text, Action action, string style = null)
+    {
+        var button = new Button { name = name, text = text, userData = action };
+        button.AddToClassList("menu-button");
+        if (style != null)
+            button.AddToClassList(style);
+        button.clicked += () => Activate(button);
+        button.RegisterCallback<FocusInEvent>(_ =>
+        {
+            if (_buttons.Contains(button) && _selected != button)
+                Select(button);
+        });
+        parent.Add(button);
+        _buttons.Add(button);
+        return button;
+    }
+
+    private static VisualElement Card(VisualElement parent, string title, string text)
+    {
+        var card = Element(parent, "menu-card");
+        Label(card, title, "menu-card-title");
+        if (!string.IsNullOrEmpty(text))
+            Label(card, text, "menu-body");
+        return card;
+    }
+
+    private static VisualElement Element(VisualElement parent, string style)
+    {
+        var element = new VisualElement();
+        element.AddToClassList(style);
+        parent.Add(element);
+        return element;
+    }
+
+    private static Label Label(VisualElement parent, string text, string style)
+    {
+        var label = new Label(text);
+        label.AddToClassList(style);
+        parent.Add(label);
+        return label;
     }
 }

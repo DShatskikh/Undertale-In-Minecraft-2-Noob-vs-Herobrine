@@ -55,7 +55,25 @@ public sealed class Theatre : MonoBehaviour
     private IEnumerator Start()
     {
         MusicManager.Instance.Stop();
-        
+
+        if (Stats.Instance.TheatreGrox != Stats.GroxShowStage.None)
+        {
+            yield return null;
+            Player.Instance.enabled = false;
+            _wisman.SetActive(true);
+            _blackout.SetActive(false);
+            _chicken.position = _chickenPoints[2].position;
+            _chicken.localScale = _chicken.localScale.SetX(1);
+            _chicken.GetComponent<Animator>().Play("Stay");
+            _chair.GetComponent<SpriteRenderer>().color = Color.white;
+            foreach (var mob in _mobs)
+                mob.gameObject.SetActive(true);
+
+            MusicManager.Instance.Play(_theme);
+            yield return AwaitShowChoice();
+            yield break;
+        }
+
         foreach (var mob in _mobs)
         {
             mob.gameObject.SetActive(false);
@@ -157,7 +175,36 @@ public sealed class Theatre : MonoBehaviour
     
     public void StartShow()
     {
-        StartCoroutine(AwaitShow());
+        StartCoroutine(AwaitShowChoice());
+    }
+
+    private IEnumerator AwaitShowChoice()
+    {
+        var stats = Stats.Instance;
+        if (stats.TheatreGrox != Stats.GroxShowStage.Show)
+        {
+            yield return DialogueWindow.StartDialogue(new[]
+            {
+                "/w0Нубик, хочешь выйти на сцену? У меня тут номер с изумрудами и софитами."
+            }, true);
+            yield return SelectWindow.StartSelect("Выйти на дуэль с Гроксом?", "Сразиться", "Смотреть шоу");
+
+            if (!SelectWindow.IsRight)
+            {
+                stats.TheatreGrox = Stats.GroxShowStage.Challenge;
+                StartBattleScreen.Transition("Grox");
+                SaveManager.Save();
+                yield break;
+            }
+
+            if (stats.TheatreGrox == Stats.GroxShowStage.Challenge)
+            {
+                stats.TheatreGrox = Stats.GroxShowStage.Show;
+                SaveManager.Save();
+            }
+        }
+
+        yield return AwaitShow();
     }
 
     private IEnumerator AwaitShow()
@@ -283,7 +330,7 @@ public sealed class Theatre : MonoBehaviour
         {
             "/b0О боже, это прекрасно!",
             "/j1Я плачу.",
-            "/i0Это лучшее что я видел в своей жизни.",
+            "/i0Это лучшее что я слышал в своей жизни.",
         }, true);
         
         yield return new WaitForSeconds(2f);

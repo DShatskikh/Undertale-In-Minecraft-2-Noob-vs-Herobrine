@@ -6206,7 +6206,9 @@ GameObject:
   - component: {fileID: 1834743267}
   - component: {fileID: 1834743266}
   - component: {fileID: 1834743265}
+  - component: {fileID: 1834743270}
   - component: {fileID: 1834743268}
+  - component: {fileID: 1834743269}
   m_Layer: 0
   m_Name: Notch
   m_TagString: Untagged
@@ -6342,6 +6344,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99ff365494e94e9087cab07d8f39139e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _mover: {fileID: 1834743269}
+--- !u!114 &1834743269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834743264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58e7dbdd580e4e79bdcc09972b4956a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _maxX: 5.82
+  _maxY: 1.83
+  _minX: -1.43
+  _minY: -5.39
+--- !u!95 &1834743270
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834743264}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 942c607ea5c9ca94ba938be65c9b51aa, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1860981279
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13119,6 +13160,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 5b357c5d992398d44b35f3217e159a48, type: 3}
+  _isIgnoreGenocide: 0
 --- !u!4 &8123806894197764312
 Transform:
   m_ObjectHideFlags: 0

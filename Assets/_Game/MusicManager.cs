@@ -16,6 +16,11 @@ public sealed class MusicManager : MonoBehaviour
 
     public void Play(AudioClip clip)
     {
+        if (Stats.Instance.Data[99] == 1)
+        {
+            clip = Resources.Load<AudioClip>("Speedrun");
+        }
+        
         if (GetComponent<AudioSource>().clip ==  clip)
             return;
 

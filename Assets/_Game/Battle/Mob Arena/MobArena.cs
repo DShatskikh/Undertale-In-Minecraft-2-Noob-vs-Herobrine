@@ -93,6 +93,8 @@ public sealed class MobArena : Enemy
             
             yield return _attacks[index].AwaitProcess();
             index++;
+            
+            AddMoney(5);
         }
     }
 
@@ -110,5 +112,6 @@ public sealed class MobArena : Enemy
     {
         _money += amount;
         _addMoneySFX.Play();
+        Stats.Instance.Money += amount;
     }
 }

@@ -2,12 +2,32 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using YG;
 
 [Serializable]
 public sealed class Stats
 {
-    public static Stats Instance;
-    
+    public enum OpeningStage
+    {
+        None,
+        AdminTutorial,
+        Spawn,
+        Prologue
+    }
+
+    public enum GroxShowStage
+    {
+        None,
+        Challenge,
+        Show
+    }
+
+    public static Stats Instance
+    {
+        get => YG2.saves.Stats;
+        set => YG2.saves.Stats = value;
+    }
+
     public int HP;
     public int MaxHP;
     public int Money;
@@ -16,13 +36,18 @@ public sealed class Stats
     public string LevelName;
     public Vector2 Position;
     public List<string> Chests = new();
-    public float Time;
+    public float SpeedrunTime;
+    public OpeningStage Opening;
+    public bool IsCatOutroPending;
+    public GroxShowStage TheatreGrox;
+    public List<string> ClearedGroxLocations = new();
     
     /*
      * 0 - Начали игру
      * 1 - В меню
      * 2 - Геноцид
      * 3 - Точка возрождения
+     * 4 - 
      * 5 - Поговорили с Херобрином
      * 6 - встали на путь зла
      * 7 - черно-белый мир
@@ -40,6 +65,7 @@ public sealed class Stats
      * 19 - Забанили Героя
      * 20 - Забанили Паллисоса
      * 21 - Забанили Висмана
+     * 22 - Empty Enemy
      * 31 - Победили Hacker только 1  3 Сбежали или умерли
      * 32 - Победили Grum  1 Пощада 2 Убийство 3 Сбежали или умерли
      * 33 - Победили Fivfiv
@@ -51,25 +77,23 @@ public sealed class Stats
      * 41 - Активровали головоломку 1 в Подземелье
      * 42 - Активровали головоломку 2 в Подземелье
      * 43 - Активровали головоломку 3 в Подземелье (Которая у дверей)
-     * 44 - 
+     * 44 - Поговорили со снеговиком перед входом
+     * 45 - Херобрин сбежал
+     * 
      * 55 - Поговорили с разработчиком
+     * 
      * 70 - Ушли от админа
+     * 
      * 90 - Кот прошел за нас игру
-     * 100 - Спидран
+     * 
+     * 99 - Спидран
      */
     public int[] Data = new int[100];
 
-    public Stats GetLoad()
+    internal bool IsInMenu
     {
-        var loadData = SaveSystem.Load();
-
-        if (loadData != null)
-            return loadData;
-        
-        return new Stats()
-        {
-            LevelName = "???",
-        };
+        get => Data[1] == 1;
+        set => Data[1] = value ? 1 : 0;
     }
     
     public static Stats GetDefault()
@@ -84,7 +108,6 @@ public sealed class Stats
             Items = new []
             {
                 "Steak",
-                string.Empty,
                 string.Empty,
                 string.Empty,
                 string.Empty,
@@ -111,7 +134,7 @@ public sealed class Stats
     
     public int GetItemsCount()
     {
-        return Items.Count(x => x != string.Empty);
+        return Items.Count(x => !string.IsNullOrEmpty(x));
     }
 
     public static string GetItemName(string item)
@@ -172,5 +195,7 @@ public sealed class Stats
         Instance = GetDefault();
         Instance.Items = items;
         Instance.Money = money;
+        Meta.Instance.ResetAnalytics();
+        SaveManager.Save();
     }
 }

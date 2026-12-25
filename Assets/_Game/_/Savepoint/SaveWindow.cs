@@ -173,6 +173,8 @@ public sealed class SaveWindow : MonoBehaviour
                 _teleportButtons[2].GetComponentInChildren<TextMeshPro>().text = "???";
             }
         }
+        
+        _heart.transform.localPosition = new Vector3(-3.75f, -0.16f);
     }
 
     private void Update()
@@ -195,16 +197,32 @@ public sealed class SaveWindow : MonoBehaviour
                     {
                         MainSelect(1);
                     }
+                    else if (_mainIndex == 1)
+                    {
+                        MainSelect(0);
+                    }
                     else if (_mainIndex == 2)
                     {
                         MainSelect(3);
                     }
+                    else if (_mainIndex == 3)
+                    {
+                        MainSelect(2);
+                    }
                 }
                 else if (InputManager.Instance.Horizontal < 0)
                 {
-                    if (_mainIndex == 1)
+                    if (_mainIndex == 0)
+                    {
+                        MainSelect(1);
+                    }
+                    else if (_mainIndex == 1)
                     {
                         MainSelect(0);
+                    }
+                    else if (_mainIndex == 2)
+                    {
+                        MainSelect(3);
                     }
                     else if (_mainIndex == 3)
                     {
@@ -216,7 +234,15 @@ public sealed class SaveWindow : MonoBehaviour
             {
                 if (InputManager.Instance.Vertical > 0)
                 {
-                    if (_mainIndex == 2)
+                    if (_mainIndex == 0)
+                    {
+                        MainSelect(2);
+                    }
+                    else if (_mainIndex == 1)
+                    {
+                        MainSelect(3);
+                    }
+                    else if (_mainIndex == 2)
                     {
                         MainSelect(0);
                     }
@@ -235,6 +261,14 @@ public sealed class SaveWindow : MonoBehaviour
                     {
                         MainSelect(3);
                     }
+                    else if (_mainIndex == 2)
+                    {
+                        MainSelect(0);
+                    }
+                    else if (_mainIndex == 3)
+                    {
+                        MainSelect(1);
+                    }
                 }
             }
         
@@ -249,6 +283,11 @@ public sealed class SaveWindow : MonoBehaviour
             if (InputManager.Instance.IsSubmitDown)
             {
                 MainClick(_mainIndex);
+            }
+            
+            if (InputManager.Instance.IsCancelDown)
+            {
+                MainClick(3);
             }
         }
         else if (_isTeleport)
@@ -325,6 +364,11 @@ public sealed class SaveWindow : MonoBehaviour
             {
                 InventoryClick(_inventoryIndex);
             }
+            
+            if (InputManager.Instance.IsCancelDown)
+            {
+                InventoryClick(3);
+            }
         }
         else if (_isHealth)
         {
@@ -335,12 +379,14 @@ public sealed class SaveWindow : MonoBehaviour
                     _healthIndex--;
 
                     if (_healthIndex < 0)
-                        _healthIndex = 0;
+                        _healthIndex = 7;
                 }
                 else if (InputManager.Instance.Vertical < 0)
                 {
-                    if (_healthIndex < 7)
-                        _healthIndex++;
+                    _healthIndex++;
+                    
+                    if (_healthIndex > 7)
+                        _healthIndex = 0;
                 }
                 
                 HealthSelect(_healthIndex);
@@ -349,6 +395,11 @@ public sealed class SaveWindow : MonoBehaviour
             if (InputManager.Instance.IsSubmitDown)
             {
                 HealthClick(_healthIndex);
+            }
+            
+            if (InputManager.Instance.IsCancelDown)
+            {
+                HealthClick(7);
             }
             
             _heart.transform.localPosition = _healthIndex switch
@@ -369,11 +420,17 @@ public sealed class SaveWindow : MonoBehaviour
             {
                 if (InputManager.Instance.Horizontal > 0)
                 {
-                    _healthSelectIndex = 1;
+                    if (_healthSelectIndex == 1)
+                        _healthSelectIndex = 0;
+                    else
+                        _healthSelectIndex = 1;
                 }
                 else if (InputManager.Instance.Horizontal < 0)
                 {
-                    _healthSelectIndex = 0;
+                    if (_healthSelectIndex == 1)
+                        _healthSelectIndex = 0;
+                    else
+                        _healthSelectIndex = 1;
                 }
                 
                 HealthSelectSelect(_healthSelectIndex);
@@ -382,6 +439,11 @@ public sealed class SaveWindow : MonoBehaviour
             if (InputManager.Instance.IsSubmitDown)
             {
                 HealthSelectClick(_healthSelectIndex);
+            }
+            
+            if (InputManager.Instance.IsCancelDown)
+            {
+                HealthSelectClick(0);
             }
             
             _heart.transform.localPosition = _healthSelectIndex switch
@@ -399,12 +461,14 @@ public sealed class SaveWindow : MonoBehaviour
                     _itemIndex--;
 
                     if (_itemIndex < 0)
-                        _itemIndex = 0;
+                        _itemIndex = 7;
                 }
                 else if (InputManager.Instance.Vertical < 0)
                 {
-                    if (_itemIndex < 7)
-                        _itemIndex++;
+                    _itemIndex++;
+
+                    if (_itemIndex > 7)
+                        _itemIndex = 0;
                 }
                 
                 ItemSelect(_itemIndex);
@@ -414,6 +478,11 @@ public sealed class SaveWindow : MonoBehaviour
             {
                 if (_itemIndex == 7)
                     HealthClick(_itemIndex);
+            }
+            
+            if (InputManager.Instance.IsCancelDown)
+            {
+                HealthClick(7);
             }
             
             _heart.transform.localPosition = _itemIndex switch
@@ -437,12 +506,14 @@ public sealed class SaveWindow : MonoBehaviour
                     _metaIndex--;
 
                     if (_metaIndex < 0)
-                        _metaIndex = 0;
+                        _metaIndex = 7;
                 }
                 else if (InputManager.Instance.Vertical < 0)
                 {
-                    if (_metaIndex < 7)
-                        _metaIndex++;
+                    _metaIndex++;
+                    
+                    if (_metaIndex > 7)
+                        _metaIndex = 0;
                 }
                 
                 MetaSelect(_metaIndex);
@@ -452,6 +523,11 @@ public sealed class SaveWindow : MonoBehaviour
             {
                 if (_metaIndex == 7)
                     HealthClick(_metaIndex);
+            }
+            
+            if (InputManager.Instance.IsCancelDown)
+            {
+                HealthClick(7);
             }
             
             _heart.transform.localPosition = _metaIndex switch
@@ -667,7 +743,7 @@ public sealed class SaveWindow : MonoBehaviour
         
         _healthIndex = index;
 
-        if (Stats.Instance.Items[_healthIndex] == null && _healthIndex != 7)
+        if (_healthIndex != 7 && string.IsNullOrEmpty(Stats.Instance.Items[_healthIndex]))
         {
             return;
         }
@@ -687,7 +763,7 @@ public sealed class SaveWindow : MonoBehaviour
             _isInventory = true;
         }
     }
-
+    
     private void HealthSelect(int inventoryIndex)
     {
         _selectSound.Play();

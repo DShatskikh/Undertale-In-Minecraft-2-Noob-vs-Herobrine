@@ -95,6 +95,7 @@ public sealed class TrioSpawn : BannedUsable
         {
             Player.Instance.enabled = false;
             
+            EffectHelper.StartDialogueEffect(transform);
             yield return DialogueWindow.StartDialogue(new string[]
             {
                 "/j0 Нубик!",
@@ -127,12 +128,13 @@ public sealed class TrioSpawn : BannedUsable
 
             if (!_isSpeak)
             {
+                EffectHelper.StartDialogueEffect(transform);
                 yield return DialogueWindow.StartDialogue(new string[]
                 {
-                    "/n0Почему Херобрин считает вас сильными?",
+                    "/n0Почему Херобрин вас так не любит?",
+                    "/i0Потому что мы сильные.",
                     "/j0Мы деремся трое на одного.",
                     "/n0Отстой.",
-                    "/i0Ты хочешь подраться?",
                 }, false);
             }
             
@@ -152,6 +154,7 @@ public sealed class TrioSpawn : BannedUsable
         else
         {
             Player.Instance.enabled = false;
+            EffectHelper.StartDialogueEffect(transform);
             yield return DialogueWindow.StartDialogue(new string[] { 
                 "/n0Что делаете?",
                 "/i0Да так зависаем.", 

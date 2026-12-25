@@ -4534,6 +4534,7 @@ MonoBehaviour:
   - {fileID: 386657704}
   - {fileID: 77754732980829003}
   - {fileID: 934175385382066709}
+  - {fileID: 634577986}
   _labels: []
   _event:
     m_PersistentCalls:
@@ -10256,6 +10257,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 5b357c5d992398d44b35f3217e159a48, type: 3}
+  _isIgnoreGenocide: 0
 --- !u!4 &8123806894197764312
 Transform:
   m_ObjectHideFlags: 0

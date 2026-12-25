@@ -42,6 +42,9 @@ public sealed class Chest : Usable
         }
         else
         {
+            if (Stats.Instance.Data[99] == 1)
+                _item = "GoldApple";
+            
             if (Stats.Instance.TryAddItem(_item))
             {
                 _view.sprite = _opened;
@@ -49,19 +52,25 @@ public sealed class Chest : Usable
             
                 var itemName = _item switch
                 {
-                    "Steak" => "Стейк",
-                    "Potion" => "Зелье лечения",
-                    "GoldApple" => "Золотое яблоко",
-                    _ => "Что-то...",
+                    "Steak" => "стейк",
+                    "Potion" => "зелье лечения",
+                    "GoldApple" => "золотое яблоко",
+                    _ => "что-то...",
                 };
-            
+
+                var message = $"(Вы получили <color=yellow>{itemName}</color>.)";
+
+                if (Stats.Instance.Data[99] == 1)
+                    message += "\n(Это всё <color=green>УДАЧА ДРИМА</color>.)";
+                
                 yield return DialogueWindow.StartDialogue(new[]
                 {
-                    $"(Вы получили <color=yellow>{itemName}</color>.)"
+                    message
                 }, false);
             
                 Stats.Instance.Chests.Add(_id);
                 _isOpened = true;  
+                SaveManager.Save();
             }
             else
             {

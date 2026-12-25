@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using YG;
 
 public sealed class Shop : MonoBehaviour
 {
@@ -90,11 +91,11 @@ public sealed class Shop : MonoBehaviour
         {
             _buyButtons[2].GetComponent<TextMeshPro>().text = "...-";
         }
-
-        if (!Meta.Instance.IsEndEvil)
+        
+        if (Meta.Instance.IsEndTheatre && !Meta.Instance.IsBuyDreamMask)
         {
-            _maskDreamTrue.SetActive(false);
-            _maskDreamFake.SetActive(true);
+            _maskDreamTrue.SetActive(true);
+            _maskDreamFake.SetActive(false);
         }
         
         _mainButtons[0].Click += () => SelectScreen(1);
@@ -138,59 +139,6 @@ public sealed class Shop : MonoBehaviour
         _speakButtons[4].Click += () => SelectScreen(0);
     }
 
-    private void Buy(string id)
-    {
-        var price = id switch
-        {
-            "Steak" => 5,
-            "HealthPotion" => 9,
-            "GoldApple" => 22,
-        };
-
-        if (Stats.Instance.Money >= price)
-        {
-            _isBuy = true;
-            _buySFX.Play();
-            Stats.Instance.Money -= price;
-        }
-        else
-        {
-            _isNotEnoughMoney = true;
-        }
-    }
-
-    private void BuyConfirm(int index = -1)
-    {
-        if (index != -1)
-        {
-            BuyConfirmIndex = index;
-        }
-        
-        if (BuyConfirmIndex == 0)
-        {
-            if (BuyIndex == 0)
-            {
-                Buy("Steak");
-            }
-            else if (BuyIndex == 1)
-            {
-                Buy("HealthPotion");
-            }
-            else if (BuyIndex == 2)
-            {
-                _buyButtons[2].GetComponent<TextMeshPro>().text = "...-";
-                Buy("GoldApple");
-                Stats.Instance.Data[9] = 1;
-            }
-                    
-            SelectScreen(1);
-        }
-        else
-        {
-            SelectScreen(1);
-        }
-    }
-
     private void Update()
     {
         if (IsMain)
@@ -221,7 +169,7 @@ public sealed class Shop : MonoBehaviour
                     MainIndex++;
                     
                     if (MainIndex > 3)
-                        MainIndex = 3;
+                        MainIndex = 0;
                     else
                         _squeakSFX.Play();
                 }
@@ -230,7 +178,7 @@ public sealed class Shop : MonoBehaviour
                     MainIndex--;
                     
                     if (MainIndex < 0)
-                        MainIndex = 0;
+                        MainIndex = 3;
                     else
                         _squeakSFX.Play();
                 }
@@ -250,7 +198,7 @@ public sealed class Shop : MonoBehaviour
             {
                 0 => $"+{Stats.GetItemHPText("Steak")}ОЗ",
                 1 => $"+{Stats.GetItemHPText("Potion")}ОЗ",
-                2 => (BuyIndex == 2 && Stats.Instance.Data[9] == 0) ? "Распродано." : "+20 ОЗ и +4 МАКС ОЗ",
+                2 => (Stats.Instance.Data[9] == 1) ? "Нет в наличии." : "+20 ОЗ и +4 МАКС ОЗ",
                 3 => Meta.Instance.IsEndEvil ? $"+Спидраны\n+Новый контент." : "Нет в наличии.",
                 4 => $"",
             };
@@ -389,6 +337,72 @@ public sealed class Shop : MonoBehaviour
                 0 => new Vector3(2.88400006f,-2.35100007f,0),
                 1 => new Vector3(2.88400006f, -3.045f, 0)
             };
+        }
+    }
+
+    private bool TryBuy(string id)
+    {
+        var price = id switch
+        {
+            "Steak" => 5,
+            "Potion" => 9,
+            "GoldApple" => 22,
+        };
+
+        if (Stats.Instance.GetItemsCount() < Stats.Instance.Items.Length)
+        {
+            if (Stats.Instance.Money >= price)
+            {
+                _isBuy = true;
+                _buySFX.Play();
+                Stats.Instance.TryAddItem(id);
+                Stats.Instance.Money -= price;
+                return true;
+            }
+            else
+            {
+                _isNotEnoughMoney = true;
+            }
+        }
+
+        return false;
+    }
+
+    private void BuyConfirm(int index = -1)
+    {
+        if (index != -1)
+        {
+            BuyConfirmIndex = index;
+        }
+        
+        if (BuyConfirmIndex == 0)
+        {
+            if (BuyIndex == 0)
+            {
+                TryBuy("Steak");
+            }
+            else if (BuyIndex == 1)
+            {
+                TryBuy("Potion");
+            }
+            else if (BuyIndex == 2)
+            {
+                if (TryBuy("GoldApple"))
+                {
+                    _buyButtons[2].GetComponent<TextMeshPro>().text = "...-";
+                    Stats.Instance.Data[9] = 1;
+                }
+            }
+            else if (BuyIndex == 3 && !Meta.Instance.IsBuyDreamMask)
+            {
+                YG2.BuyPayments("Dream Mask");
+            }
+                    
+            SelectScreen(1);
+        }
+        else
+        {
+            SelectScreen(1);
         }
     }
 
@@ -552,6 +566,10 @@ public sealed class Shop : MonoBehaviour
             {
                 message = "Тебе нужно еще поднакопить $.";
             }
+            else if (Stats.Instance.GetItemsCount() >= Stats.Instance.Items.Length)
+            {
+                message = "Нету места.";
+            }
             
             _buyMessageLabel.ShowText(message);
             _buyMessageLabel.StartShowingText();
@@ -604,13 +622,15 @@ public sealed class Shop : MonoBehaviour
         
         _messageLabel.ShowText(MessageText);
         _messageLabel.StartShowingText();
+        Blackout.Show();
         yield return new WaitUntil(() => !_messageLabel.IsShowingText);
-        yield return InputManager.Instance.AwaitSubmitDownOrClick();
+        yield return new WaitForSeconds(1);
         
         yield return SceneManager.LoadSceneAsync("Overworld", LoadSceneMode.Additive);
         SceneManager.SetActiveScene(SceneManager.GetSceneByName("Overworld"));
         SceneManager.LoadScene(Stats.Instance.LevelName, LoadSceneMode.Additive);
         yield return SceneManager.UnloadSceneAsync("Shop", UnloadSceneOptions.UnloadAllEmbeddedSceneObjects);
+        Blackout.Hide();
         Player.Instance.transform.position = Stats.Instance.Position;
     }
 

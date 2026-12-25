@@ -14,12 +14,6 @@ public sealed class GrumSpawn : BannedUsable
     {
         base.Start();
 
-        if (Stats.Instance.Data[8] == 1)
-        {
-            StartCoroutine(AwaitUse());
-            return;
-        }
-        
         if (Stats.Instance.Data[32] == 2)
         {
             gameObject.SetActive(false);
@@ -28,6 +22,12 @@ public sealed class GrumSpawn : BannedUsable
         if (Stats.Instance.Data[32] == 1)
         {
             GetComponent<SpriteRenderer>().sprite = _notPumpkin;
+        }
+        
+        if (Stats.Instance.Data[8] == 1)
+        {
+            StartCoroutine(AwaitUse());
+            return;
         }
     }
 

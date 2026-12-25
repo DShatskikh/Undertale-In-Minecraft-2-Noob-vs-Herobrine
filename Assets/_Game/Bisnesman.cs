@@ -18,7 +18,7 @@ public sealed class Bisnesman : BannedUsable
         
         if (Stats.Instance.Data[_id] == 1)
         {
-            gameObject.SetActive(false);
+            _gameObject.SetActive(false);
             enabled = false;
         }
     }
@@ -53,7 +53,11 @@ public sealed class Bisnesman : BannedUsable
         }
         else if (Stats.Instance.Data[12] == 0)
         {
-            SceneManager.LoadScene("Shop", LoadSceneMode.Single);
+            Player.Instance.enabled = false;
+            EffectHelper.StartDialogueEffect(transform);
+
+            yield return new WaitForSeconds(0.5f);
+            yield return SceneManager.LoadSceneAsync("Shop", LoadSceneMode.Single);
         }
     }
 }

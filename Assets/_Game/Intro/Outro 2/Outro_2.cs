@@ -1,7 +1,6 @@
 ﻿using System.Collections;
 using Febucci.TextAnimatorForUnity;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public sealed class Outro_2 : MonoBehaviour
 {
@@ -18,7 +17,6 @@ public sealed class Outro_2 : MonoBehaviour
     private GameObject[] _slides;
     
     private bool _isSkip;
-    private float _timer = 1;
     private int _slideIndex = -1;
     
     private IEnumerator Start()
@@ -40,26 +38,7 @@ public sealed class Outro_2 : MonoBehaviour
 
     private void Update()
     {
-        if (_isSkip)
-        {
-            _blackout.gameObject.SetActive(true);
-            // _button.gameObject.SetActive(false);
-            _blackout.color = _blackout.color.AddA(Time.deltaTime);
-            
-            if (_timer > 0)
-            {
-                _timer -= Time.deltaTime;
-            }
-            else
-            {
-                Stats.Instance.Position = new Vector3(1.20000005f, -5.37934971f, 0);
-                Stats.Instance.LevelName = "Home";
-                SceneManager.LoadScene("Overworld");
-                SceneManager.LoadScene("Home", LoadSceneMode.Additive);
-            }
-        }
-        
-        if (InputManager.Instance.IsSubmitDown)
+        if (_button.gameObject.activeSelf && InputManager.Instance.IsSubmitDown)
         {
             Next();
         }
@@ -85,7 +64,7 @@ public sealed class Outro_2 : MonoBehaviour
         
         var message = _slideIndex switch
         {
-            0 => "Котик, пошел проходить игру.",
+            0 => "Котик пошёл проходить игру.",
             1 => "Он подружился со всеми противниками.",
             2 => "И одолел Херобрина.",
             3 => "Конец...",
@@ -97,6 +76,27 @@ public sealed class Outro_2 : MonoBehaviour
     
     public void Skip()
     {
+        if (_isSkip)
+            return;
+
         _isSkip = true;
+        StartCoroutine(AwaitExit());
+    }
+
+    private IEnumerator AwaitExit()
+    {
+        _blackout.gameObject.SetActive(true);
+        while (_blackout.color.a < 1)
+        {
+            _blackout.color = _blackout.color.AddA(Time.deltaTime);
+            yield return null;
+        }
+
+        var stats = Stats.Instance;
+        stats.Position = new Vector3(1.20000005f, -5.37934971f, 0);
+        stats.LevelName = "Home";
+        stats.IsCatOutroPending = false;
+        SaveManager.Save();
+        SwitchingLevel.SwitchingNotWorld();
     }
 }

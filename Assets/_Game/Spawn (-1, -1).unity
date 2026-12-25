@@ -5078,8 +5078,8 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 1e006ce037ec84d46942c5ebe7fea074, type: 3}
-  m_Resource: {fileID: 8300000, guid: 1e006ce037ec84d46942c5ebe7fea074, type: 3}
+  m_audioClip: {fileID: 8300000, guid: c8eb37469ce72df459c5bd496ce4560f, type: 3}
+  m_Resource: {fileID: 8300000, guid: c8eb37469ce72df459c5bd496ce4560f, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -18302,6 +18302,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Plate Reset
       objectReference: {fileID: 0}
+    - target: {fileID: 2984409414116999068, guid: 201c8f03ceebef04a9eb5335835cd503, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: a4fa6f65060afaa4d9f3c6fde4b67c07, type: 3}
+    - target: {fileID: 2984409414116999068, guid: 201c8f03ceebef04a9eb5335835cd503, type: 3}
+      propertyPath: m_audioClip
+      value: 
+      objectReference: {fileID: 8300000, guid: a4fa6f65060afaa4d9f3c6fde4b67c07, type: 3}
     - target: {fileID: 3541181386555799838, guid: 201c8f03ceebef04a9eb5335835cd503, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.44
@@ -18395,6 +18403,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 5b357c5d992398d44b35f3217e159a48, type: 3}
+  _isIgnoreGenocide: 0
 --- !u!4 &8123806894197764312
 Transform:
   m_ObjectHideFlags: 0

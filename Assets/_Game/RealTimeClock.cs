@@ -1,28 +1,24 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 public sealed class RealTimeClock : MonoBehaviour
 {
     public static RealTimeClock Instance;
     
-    private float _time;
-    
-    public float GetTime => _time;
-    public string GetFormatTime => $"{_time / 3600:00}:{_time / 60 % 60:00}:{_time % 60:00}";
+    public string GetFormatTime => $"{Meta.Instance.Time / 3600:00}:{Meta.Instance.Time / 60 % 60:00}:{Meta.Instance.Time % 60:00}";
+    public string GetFormatSpeedrunTime =>
+        $"{(int)Stats.Instance.SpeedrunTime / 60:00}:{(int)Stats.Instance.SpeedrunTime % 60:00}:{(int)((Stats.Instance.SpeedrunTime % 1) * 1000):000}";
 
     private void Awake()
     {
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
-
-    public void Start()
-    {
-        _time = Stats.Instance.Time;
-    }
     
     private void Update()
     {
-        _time += Time.unscaledDeltaTime;
+        Meta.Instance.Time += Time.unscaledDeltaTime;
+
+        if (Stats.Instance.Data[99] == 1)
+            Stats.Instance.SpeedrunTime += Time.deltaTime;
     }
 }

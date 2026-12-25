@@ -15,7 +15,7 @@ public sealed class DungeonCutscene2 : MonoBehaviour
     
     private IEnumerator Start()
     {
-        if (Stats.Instance.Data[44] != 1 || Stats.Instance.Data[7] == 1)
+        if (Stats.Instance.Data[45] != 1 || Stats.Instance.Data[7] == 1)
         {
             gameObject.SetActive(false);
             yield break;
@@ -38,14 +38,14 @@ public sealed class DungeonCutscene2 : MonoBehaviour
         
         _screamSFX.Play();
         
+        Player.Instance.SetFlex(true);
+        
         yield return DialogueWindow.StartDialogue(new []
         {
             "/n0А!",
         }, true);
         
         yield return new WaitForSeconds(0.5f);
-        
-        Player.Instance.SetFlex(true);
         
         // Ты чего так пугаешь?
         // Прости.

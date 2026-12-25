@@ -346,6 +346,7 @@ MonoBehaviour:
   _label: {fileID: 1697159227}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -1871,9 +1872,9 @@ MonoBehaviour:
   m_fontSize: 7
   m_fontSizeBase: 7
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 1
+  m_fontSizeMax: 7
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -5176,6 +5177,7 @@ MonoBehaviour:
   _label: {fileID: 0}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -5364,6 +5366,7 @@ MonoBehaviour:
   _label: {fileID: 0}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -5527,6 +5530,7 @@ MonoBehaviour:
   _label: {fileID: 0}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -7498,9 +7502,9 @@ MonoBehaviour:
   m_fontSize: 7
   m_fontSizeBase: 7
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 1
+  m_fontSizeMax: 7
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -8227,6 +8231,7 @@ MonoBehaviour:
   _label: {fileID: 1670783377}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -8503,9 +8508,9 @@ MonoBehaviour:
   m_fontSize: 7
   m_fontSizeBase: 7
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 1
+  m_fontSizeMax: 7
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -9262,6 +9267,7 @@ MonoBehaviour:
   _label: {fileID: 0}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -10886,6 +10892,7 @@ MonoBehaviour:
   _label: {fileID: 234842091}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []
@@ -12145,6 +12152,7 @@ MonoBehaviour:
   _label: {fileID: 2318117943562982149}
   _dialogueLabel: {fileID: 0}
   _animator: {fileID: 0}
+  _maskDream: {fileID: 0}
   _speakers:
   - {fileID: 0}
   _clips: []

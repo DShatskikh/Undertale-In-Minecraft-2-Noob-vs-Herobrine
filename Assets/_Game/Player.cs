@@ -22,7 +22,7 @@ public sealed class Player : MonoBehaviour
     private AudioSource _evilSFX;
 
     [SerializeField]
-    private GameObject _sword, _stick;
+    private GameObject _sword, _stick, _dreamMask;
     
     private Rigidbody2D _rigidbody;
     private Vector2 _previousPosition;
@@ -57,6 +57,9 @@ public sealed class Player : MonoBehaviour
         yield return new WaitUntil(() => IsLoad);
         View.enabled = true;
         _stepsSoundPlayer.Init(transform);
+        
+        if (Stats.Instance.Data[99] == 1)
+            _dreamMask.SetActive(true);
     }
 
     private void Update()
@@ -108,7 +111,9 @@ public sealed class Player : MonoBehaviour
         if (step != Vector2.zero)
         {
             _animator.SetFloat("Speed", 1);
-            Stats.Instance.Position = transform.position;
+            // The developer room is entered from the menu without moving the saved character.
+            if (!Stats.Instance.IsInMenu)
+                Stats.Instance.Position = transform.position;
 
 #if PLATFORM_ANDROID
             if (Mathf.Abs(input.x) < Mathf.Abs(input.y))

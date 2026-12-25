@@ -16,7 +16,7 @@ public sealed class CatEnd : MonoBehaviour
     
     private IEnumerator Start()
     {
-        if (Stats.Instance.Data[36] == 0)
+        if (Stats.Instance.Data[36] == 0 || Stats.Instance.Data[99] == 1)
         {
             gameObject.SetActive(false);
             yield break;
@@ -47,7 +47,7 @@ public sealed class CatEnd : MonoBehaviour
             yield return DialogueWindow.StartDialogue(new []
             {
                 "/n0Наконец-то я восстановил дом.",
-                "/n0О котик!",
+                "/n0Котик где ты был?",
                 "/c0Мяу.",
                 "/n0Черт, я же обещал Нотчу прийти.",
             }, false);

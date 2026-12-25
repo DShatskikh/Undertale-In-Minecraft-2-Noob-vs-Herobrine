@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using YG;
 
 public sealed class SwitchingLevel : MonoBehaviour
 {
@@ -25,6 +26,17 @@ public sealed class SwitchingLevel : MonoBehaviour
     
     public static IEnumerator AwaitSwitching(string sceneToLoad, Vector3 position)
     {
+        var stats = Stats.Instance;
+        if (stats.Opening == Stats.OpeningStage.Prologue)
+            yield break;
+
+        var startPrologue = stats.Opening == Stats.OpeningStage.Spawn && sceneToLoad != stats.LevelName;
+        if (startPrologue)
+        {
+            stats.Opening = Stats.OpeningStage.Prologue;
+            SaveManager.Save();
+        }
+
         Player.Instance.enabled = false;
         
         var blackout = Instantiate(Resources.Load<SpriteRenderer>("Blackout"));
@@ -41,18 +53,30 @@ public sealed class SwitchingLevel : MonoBehaviour
             color.a += Time.deltaTime * 2;
             blackout.color = color;
         }
+
+        if (startPrologue)
+        {
+            SceneManager.LoadScene("Intro", LoadSceneMode.Single);
+            yield break;
+        }
         
         SceneManager.UnloadSceneAsync(Stats.Instance.LevelName);
         OverworldCamera.Instance.IsUpLimit = false;
         OverworldCamera.Instance.IsDownLimit = false;
         OverworldCamera.Instance.IsRightLimit = false;
         OverworldCamera.Instance.IsLeftLimit = false;
+        
+        if (Stats.Instance.Data[99] == 0)
+            YG2.InterstitialAdvShow();
+        
         SceneManager.LoadScene(sceneToLoad, LoadSceneMode.Additive);
         blackout.transform.position = new Vector3(Camera.main.transform.position.x, Camera.main.transform.position.y);
         
         Stats.Instance.LevelName = sceneToLoad;
         Player.Instance.transform.position = position;
         Player.Instance.enabled = true;
+        
+        SaveManager.Save();
         
         while (blackout.color.a > 0)
         {

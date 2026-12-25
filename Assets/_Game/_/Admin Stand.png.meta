@@ -182,6 +182,72 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Admin Stand_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 18
+        width: 10
+        height: 2
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd7c800a60d9c74499d369283ae9ad20
+      internalID: 1184916623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Admin Stand_2
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 18
+        width: 1
+        height: 1
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16cd33c970690da49a5bce05762b3a6c
+      internalID: -274153048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Admin Stand_3
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 0
+        width: 12
+        height: 16
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9afeda3b40adcaf458bd569921a6aad8
+      internalID: 1240046314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -197,6 +263,9 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       Admin Stand_0: -1532935103
+      Admin Stand_1: 1184916623
+      Admin Stand_2: -274153048
+      Admin Stand_3: 1240046314
       Admin_0: -1561536122147697350
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

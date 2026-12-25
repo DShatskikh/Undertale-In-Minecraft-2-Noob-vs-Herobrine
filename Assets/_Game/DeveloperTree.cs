@@ -31,9 +31,14 @@ public sealed class DeveloperTree : Usable
                     yield return DialogueWindow.StartDialogue(new []
                     {
                         "Хорошо.",
-                        "Тогда тогда тебе пора."
+                        "Пожалуй тут и правда нечего делать.",
+                        "Тебе пора."
                     }, false);
 
+                    Blackout.Show();
+                    yield return new WaitForSeconds(1);
+                    Blackout.Hide();
+                    
                     Meta.Instance.IsEndEvil = true;
                     Stats.Instance.Reset();
                     SceneManager.LoadScene("Menu");
@@ -44,6 +49,8 @@ public sealed class DeveloperTree : Usable
                     {
                         "Я тебя подожду."
                     }, false);
+
+                    Player.Instance.enabled = true;
                 }
                 
                 yield break;
@@ -59,9 +66,9 @@ public sealed class DeveloperTree : Usable
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "(Вы потеряли <Color=\"yellow\">Забагованный билет</Color>.)",
+                "(Вы потеряли <Color=\"yellow\">Странный билет</Color>.)",
                 "Хм...",
-                "Наверное это какая-то ошибка.",
+                "Наверное это ошибка.",
                 "Тут написанна какая-то бесмыслица.",
                 "Секундочку.",
                 "...",
@@ -72,7 +79,7 @@ public sealed class DeveloperTree : Usable
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "(Вы получили <Color=\"yellow\">Изначальный плакат</Color>.)",
+                "(Вы получили <Color=\"yellow\">Правильный билет</Color>.)",
                 "Пройди игру еще раз и увидишь <Color=\"yellow\">Истинную концовку</Color>.",
                 "Теперь история в твоих руках.",
                 "Если захочешь завершить игру просто поговори со мной снова.",

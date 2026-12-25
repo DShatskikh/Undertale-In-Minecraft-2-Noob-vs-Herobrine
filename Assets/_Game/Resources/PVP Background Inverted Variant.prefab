@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1365560714294987956, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_FlipY
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1365560714294987956, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_Color.b
@@ -30,7 +30,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.76
+      value: -5.91
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -38,19 +38,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -62,7 +62,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3294724679043616355, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 3760853685991580445, guid: 5eea1e296c62bfe4ea8ecf0e92ca6b4a, type: 3}
       propertyPath: m_Name

@@ -22,6 +22,12 @@ public sealed class Intro : MonoBehaviour
 
     [SerializeField]
     private SpriteRenderer _blackout;
+
+    [SerializeField]
+    private AudioSource _selectSFX, _clickSFX;
+
+    [SerializeField]
+    private GameObject[] _masks;
     
     private int _slideIndex = -1;
     
@@ -35,8 +41,16 @@ public sealed class Intro : MonoBehaviour
 
     private void Start()
     {
+        foreach (var mask in _masks)
+        {
+            if (Stats.Instance.Data[99] == 1)
+                mask.SetActive(true);
+        }
+        
         Heart.Instance.enabled = false;
         Next();
+        
+        YandexAnalytics.Instance.Send("Начали смотреть заставку");
     }
 
     private void Update()
@@ -59,11 +73,19 @@ public sealed class Intro : MonoBehaviour
         {
             if (InputManager.Instance.Horizontal > 0)
             {
-                ButtonIndex = 0;
+                if (ButtonIndex == 1)
+                {
+                    ButtonIndex = 0;
+                    _selectSFX.Play();
+                }
             }
             else
             {
-                ButtonIndex = 1;
+                if (ButtonIndex == 0)
+                {
+                    ButtonIndex = 1;
+                    _selectSFX.Play();
+                }
             }
         }
 
@@ -90,6 +112,9 @@ public sealed class Intro : MonoBehaviour
             return;
         }
         
+        if (_slideIndex != 0)
+            _clickSFX.Play();
+        
         _slides[_slideIndex].SetActive(true);
 
         var message = _slideIndex switch
@@ -113,6 +138,9 @@ public sealed class Intro : MonoBehaviour
 
     public void Skip()
     {
+        if (_isSkip)
+            return;
+
         _isSkip = true;
         StartCoroutine(AwaitSkip());
     }
@@ -129,9 +157,12 @@ public sealed class Intro : MonoBehaviour
         }
 
         Stats.Instance.Data[0] = 1;
+        Stats.Instance.Opening = Stats.OpeningStage.None;
         Stats.Instance.Position = new Vector3(0.419999838f, -0.839999557f, 0);
         Stats.Instance.LevelName = "Home";
+        SaveManager.Save();
         
+        YandexAnalytics.Instance.Send("Досмотрели заставку");
         SwitchingLevel.SwitchingNotWorld();
     }
 }

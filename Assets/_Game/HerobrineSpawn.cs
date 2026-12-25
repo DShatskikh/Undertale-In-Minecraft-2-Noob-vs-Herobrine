@@ -15,12 +15,15 @@ public sealed class HerobrineSpawn : BannedUsable
     protected override string _message => "/y0Ха-ха, научись приватить.";
 
     private bool _isSpeak;
+    private MoverEntity _mover;
     
     private IEnumerator Start()
     {
         base.Start();
+        _mover = GetComponent<MoverEntity>();
+        _mover.StartMove();
         
-        if (Stats.Instance.Data[36] == 1)
+        if (Stats.Instance.Data[36] == 1 || Stats.Instance.Data[36] == 2)
         {
             Player.Instance.enabled = false;
             Player.Instance.SetFlex(true);
@@ -30,16 +33,23 @@ public sealed class HerobrineSpawn : BannedUsable
             
             yield return DialogueWindow.StartDialogue(new[]
             {
-                "/t0У тебя получилось!*Ты одолел Херобрина!",
-                "/t0А это значит что... ",
+                "/t0У тебя получилось!*Ты одолел Херобрина!"
             }, false);
             
+            yield return DialogueWindow.StartDialogue(new[]
+            {
+                "/t0А это значит что... "
+            }, false);
+            
+            Blackout.Show();
+            yield return new WaitForSeconds(1);
             SceneManager.LoadScene("Outro 1");
         }
     }
 
     public override IEnumerator AwaitUse()
     {
+        _mover.StopMove();
         GetComponent<SpriteRenderer>().flipX = transform.position.x > Player.Instance.transform.position.x;
         
         if (Stats.Instance.Data[6] == 1)
@@ -51,6 +61,7 @@ public sealed class HerobrineSpawn : BannedUsable
             if (Stats.Instance.Data[5] == 0)
             {
                 Player.Instance.enabled = false;
+                EffectHelper.StartDialogueEffect(transform);
                 yield return DialogueWindow.StartDialogue(new[]
                 {
                     "/y0Снова ты?",
@@ -78,10 +89,7 @@ public sealed class HerobrineSpawn : BannedUsable
                 yield return DialogueWindow.StartDialogue(new[]
                 {
                     "/y0Ха-ха.", 
-                    "/n0Почему ты не бьешся?",
-                    "/y0Глупый нуб на спавне не работает ПВП.",
-                    "/n0Черт...",
-                    "/y0Тебе никогда меня не одолеть.",
+                    "/y0На спавне не работает ПВП.",
                 }, false);
 
                 // (Подлетает Нотч)
@@ -117,8 +125,7 @@ public sealed class HerobrineSpawn : BannedUsable
             
                 yield return DialogueWindow.StartDialogue(new[]
                 {
-                    "/n0И что это было?.",
-                    "/y0Тебе не когда не одолеть <sprite=0><sprite=1><sprite=2><sprite=4><sprite=3>.",
+                    "/n0И что это было?",
                 }, false);
                 
                 Stats.Instance.Data[5] = 1;
@@ -153,6 +160,7 @@ public sealed class HerobrineSpawn : BannedUsable
                 
                 message += ".";
                 
+                EffectHelper.StartDialogueEffect(transform);
                 yield return DialogueWindow.StartDialogue(new[]
                 {
                     message,
@@ -169,17 +177,11 @@ public sealed class HerobrineSpawn : BannedUsable
             {
                 if (!_isSpeak)
                 {
+                    EffectHelper.StartDialogueEffect(transform);
                     yield return DialogueWindow.StartDialogue(new string[]
                     {
-                        "/y0У тебя получилось?",
-                    }, false);
-
-                    yield return new WaitForSeconds(1);
-            
-                    yield return DialogueWindow.StartDialogue(new string[]
-                    {
-                        "/y0...",
-                        "/y0Хорошо, я сражусь стобой.",
+                        "/n0Я всех победил!",
+                        "/y0Ха-ха.*Это лучший день в моей жизни!",
                     }, false);
                 }
             
@@ -210,5 +212,7 @@ public sealed class HerobrineSpawn : BannedUsable
                 }
             }
         }
+        
+        _mover.StartMove();
     }
 }

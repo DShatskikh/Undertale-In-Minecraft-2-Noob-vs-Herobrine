@@ -19,7 +19,10 @@ public sealed class Shield : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        if (!other.GetComponent<ShellBase>() || !other.GetComponent<ShellBase>().CanDamage || other.GetComponent<ShellBase>().Damage < 0) 
+        if (!other.GetComponent<ShellBase>() 
+            || !other.GetComponent<ShellBase>().CanDamage 
+            || other.GetComponent<ShellBase>().Damage < 0
+            || other.GetComponent<ShellBase>().Progress <= 0) 
             return;
 
         if (Heart.Instance.IsInclusible)

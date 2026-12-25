@@ -1271,7 +1271,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7025283284029595837, guid: 68f90b0dc3a0d1345a678d2f9d1e4e91, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.653
+      value: -5.478
       objectReference: {fileID: 0}
     - target: {fileID: 7025283284029595837, guid: 68f90b0dc3a0d1345a678d2f9d1e4e91, type: 3}
       propertyPath: m_LocalPosition.y
@@ -8302,6 +8302,8 @@ GameObject:
   - component: {fileID: 1102171979}
   - component: {fileID: 1102171978}
   - component: {fileID: 1102171981}
+  - component: {fileID: 1102171982}
+  - component: {fileID: 1102171983}
   m_Layer: 0
   m_Name: Palesos
   m_TagString: Untagged
@@ -8399,7 +8401,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 073a11a0e48835045a501444c6bc4e27, type: 3}
+  m_Sprite: {fileID: -7282171851852403096, guid: 073a11a0e48835045a501444c6bc4e27, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -8437,6 +8439,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ea21ffcf8c54348b9ac838cfd21bd26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1102171982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1102171976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58e7dbdd580e4e79bdcc09972b4956a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _maxX: -4.56
+  _maxY: -6.12
+  _minX: -7.76
+  _minY: -7.21
+--- !u!95 &1102171983
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1102171976}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3256bb71daf659f4082b0e597897bd32, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1115524091
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19719,6 +19759,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 5b357c5d992398d44b35f3217e159a48, type: 3}
+  _isIgnoreGenocide: 0
 --- !u!4 &8123806894197764312
 Transform:
   m_ObjectHideFlags: 0

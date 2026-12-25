@@ -53,7 +53,7 @@ public sealed class ChestBlackAndWhite : Usable
             _sfx.Play();
             yield return DialogueWindow.StartDialogue(new[]
             {
-                $"(Вы получили <color=yellow>Забагованный Билет</color>.)",
+                $"(Вы получили <color=yellow>странный билет</color>.)",
                 "(В ней очень странный текст.)",
                 "Dcnhtxfqnt njkmrj ctujlyz cntylfg jn cfvjuj Uhjrcf!",
                 "/n0Зачем я это прочитал?!"

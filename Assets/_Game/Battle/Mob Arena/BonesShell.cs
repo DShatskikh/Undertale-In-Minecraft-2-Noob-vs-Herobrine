@@ -19,7 +19,7 @@ public sealed class BonesShell : MonoBehaviour
         
         while (_bones.transform.localPosition.y < 0)
         {
-            _bones.transform.localPosition = _bones.transform.localPosition.AddY(Time.deltaTime);
+            _bones.transform.localPosition = _bones.transform.localPosition.AddY(Time.deltaTime * 3);
             yield return null;
         }
     }

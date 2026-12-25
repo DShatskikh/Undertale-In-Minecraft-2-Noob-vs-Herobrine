@@ -18,7 +18,10 @@ public class DialogueWindow : MonoBehaviour
 
     [SerializeField]
     private Animator _animator;
-    
+
+    [SerializeField]
+    private GameObject _maskDream;
+
     [SerializeField]
     private GameObject[] _speakers;
 
@@ -50,6 +53,11 @@ public class DialogueWindow : MonoBehaviour
         Instance._replicas = dialogues;
         // Instance._label.GetComponent<TextMeshPro>().text = string.Empty;
 
+        yield return null;
+
+        dialogueWindow.transform.position = new Vector3(Camera.main.transform.position.x,
+            Camera.main.transform.position.y + (isDown ? -3.4f : 2.884f));
+        
         yield return dialogueWindow.AwaitWrite();
     }
 
@@ -92,6 +100,8 @@ public class DialogueWindow : MonoBehaviour
                     {
                         _speakers[0].SetActive(true);
                         _sfx.clip = _clips[2];
+                        
+                        _maskDream.SetActive(Stats.Instance.Data[99] == 1);
                     }
                 }
                 

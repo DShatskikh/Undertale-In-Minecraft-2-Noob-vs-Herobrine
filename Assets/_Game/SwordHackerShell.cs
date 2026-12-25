@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public sealed class SwordHackerShell : ShellBase
 {
@@ -25,6 +26,12 @@ public sealed class SwordHackerShell : ShellBase
     {
         _isRight =  isRight;
         transform.localScale = new Vector3(_isRight ? 1 : -1, 1, 1);
+    }
+
+    private void Start()
+    {
+        if (_isHealth)
+            Progress = 0;
     }
 
     private void Update()

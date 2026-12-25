@@ -9,6 +9,9 @@ public sealed class MobArenaSpawn : MonoBehaviour
         if (!other.GetComponent<Player>())
             return;
 
+        if (Stats.Instance.Data[6] == 1)
+            return;
+        
         StartCoroutine(AwaitSelect());
     }
 
@@ -21,6 +24,7 @@ public sealed class MobArenaSpawn : MonoBehaviour
         if (!SelectWindow.IsRight)
         {
             StartBattleScreen.Transition("Mob Arena");
+            Stats.Instance.Position = Stats.Instance.Position.AddY(-0.5f);
         }
         else
         {

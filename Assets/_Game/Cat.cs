@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public sealed class Cat : Usable
 {
@@ -11,7 +10,7 @@ public sealed class Cat : Usable
     
     private IEnumerator Start()
     {
-        if (Stats.Instance.Data[6] == 1 || !_isShowCat || Stats.Instance.Data[90] == 1)
+        if (Stats.Instance.Data[6] == 1 || !_isShowCat || Stats.Instance.Data[90] == 1 || Stats.Instance.Data[99] == 1)
         {
             gameObject.SetActive(false);
             yield break;
@@ -63,11 +62,14 @@ public sealed class Cat : Usable
             
             yield return DialogueWindow.StartDialogue(new[]
             {
-                "/n0Котик пройди за меня игру.",
-                "/c0Мяу?",
+                "/c0Я должен тебе признаться...",
+                "/c0На самом деле я не обычный кот.*У меня есть силы.",
+                "/c0Силы чтобы победить Херобрина и пройти за тебя игру.",
+                "/n0Котик что ты такое мяукаешь?",
+                "/c0Но для этого ты должен победить меня.",
             }, false);
 
-            StartCoroutine(AwaitUse());
+            yield return AwaitUse();
             yield break;
         }
 
@@ -80,28 +82,14 @@ public sealed class Cat : Usable
         {
             Player.Instance.enabled = false;
             
-            yield return SelectWindow.StartSelect("Перейти сразу к новой концовке?", "Да", "Нет");
+            yield return SelectWindow.StartSelect("Сразиться с Котиком?", "Сразиться", "Отойти");
 
             if (!SelectWindow.IsRight)
             {
-                Stats.Instance.Data[90] = 1;
-                Stats.Instance.Data[36] = 1;
-                SceneManager.LoadScene("Outro 2");
+                StartBattleScreen.Transition("Cat");
+                yield break;
             }
-            else
-            {
-                yield return SelectWindow.StartSelect("Встать на путь <Color=\"red\">ЗЛА</Color>?", "Да", "Нет");
-                
-                if (!SelectWindow.IsRight)
-                {
-                    yield return AwaitEvil();
-                }
-                else
-                {
-                    
-                }
-            }
-            
+
             Player.Instance.enabled = true;
         }
     }

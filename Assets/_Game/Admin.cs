@@ -14,6 +14,7 @@ public sealed class Admin : BannedUsable
         else
         {
             Player.Instance.enabled = false;
+            EffectHelper.StartDialogueEffect(transform);
             yield return DialogueWindow.StartDialogue(new string[] {"/a0Не веди себя плохо."}, false);
             Player.Instance.enabled = true;
         }

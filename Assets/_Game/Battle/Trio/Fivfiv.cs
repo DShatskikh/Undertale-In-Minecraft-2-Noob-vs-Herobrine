@@ -14,6 +14,9 @@ public sealed class Fivfiv : Enemy
     [SerializeField]
     private TextMeshPro _nickname;
 
+    [SerializeField]
+    private AddProgress _addProgress;
+    
     private Nastya _nastya;
     private Sheep _sheep;
     
@@ -309,8 +312,12 @@ public sealed class Fivfiv : Enemy
             
             if (index >= Attacks.Length)
                 index = 0;
+
+            if (Relationship > 0)
+                _addProgress.enabled = true;
             
             yield return Attacks[index].AwaitProcess();
+            _addProgress.enabled = false;
             index++;
         }
         

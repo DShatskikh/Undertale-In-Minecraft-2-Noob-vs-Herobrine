@@ -119,6 +119,10 @@ public sealed class Cafe : MonoBehaviour
             }
             else
             {
+                Blackout.Show();
+                yield return new WaitForSeconds(1);
+                Blackout.Hide();
+                
                 if (Stats.Instance.Data[2] == 0)
                 {
                     Meta.Instance.IsEndPacifist = true;

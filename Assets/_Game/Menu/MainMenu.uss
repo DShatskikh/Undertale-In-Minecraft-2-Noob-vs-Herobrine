@@ -1,0 +1,286 @@
+
+.menu {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background-color: #11191a;
+    color: #f0f3e8;
+    -unity-font-definition: url("../../PluginYourGames/Example/Content/Font/Roboto-Regular.ttf");
+    font-size: 19px;
+}
+
+.menu-home {
+    width: 100%;
+    max-width: 1000px;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.menu-hero, .menu-actions, .menu-panel {
+    border-width: 1px;
+    border-color: #384b42;
+    background-color: #1b2725;
+    border-radius: 12px;
+}
+
+.menu-hero {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    overflow: hidden;
+    margin-right: 20px;
+}
+
+.menu-art {
+    flex-grow: 1;
+    min-height: 220px;
+    background-size: cover;
+    background-position: center center;
+    -unity-background-image-tint-color: #e4efdf;
+}
+
+.menu-title-block {
+    padding: 24px 30px 28px;
+    border-top-width: 3px;
+    border-top-color: #d7aa67;
+}
+
+.menu-kicker {
+    color: #edbd79;
+    font-size: 17px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.menu-title {
+    -unity-font-definition: url("../UndertaleFonts.otf");
+    font-size: 55px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.menu-actions {
+    width: 360px;
+    padding: 24px;
+    flex-shrink: 0;
+    justify-content: center;
+}
+
+.menu-status, .menu-muted, .menu-body {
+    color: #b7c8bd;
+    white-space: normal;
+}
+
+.menu-status {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.menu-panel {
+    width: 100%;
+    max-width: 760px;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    padding: 22px 24px 16px;
+}
+
+.menu-header {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding-bottom: 16px;
+    margin-bottom: 14px;
+    border-bottom-width: 1px;
+    border-bottom-color: #384b42;
+}
+
+.menu-heading {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 34px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin: 0 0 0 14px;
+}
+
+.menu-page-content {
+    flex-shrink: 1;
+    min-height: 0;
+    max-height: 500px;
+}
+
+.menu-page-content > .unity-scroll-view__vertical-scroller {
+    margin-left: 9px;
+}
+
+.menu-card, .menu-quest {
+    background-color: #202f2b;
+    border-width: 1px;
+    border-color: #354a40;
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 9px;
+    flex-shrink: 0;
+}
+
+.menu-card-title {
+    font-size: 23px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin: 0 0 8px;
+}
+
+.menu-body {
+    margin: 0;
+    padding: 0;
+}
+
+.menu-quest {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.menu-quest-title {
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.menu-complete {
+    color: #b9d090;
+    -unity-font-style: bold;
+    padding-left: 11px;
+}
+
+.menu-quest .menu-muted {
+    padding-left: 11px;
+}
+
+.menu-button {
+    min-height: 46px;
+    margin: 0 0 7px;
+    padding: 7px 13px;
+    border-width: 1px;
+    border-color: #435b4e;
+    border-radius: 6px;
+    background-color: #283932;
+    color: #f0f3e8;
+    font-size: 19px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.menu-button:hover {
+    background-color: #384d42;
+}
+
+.menu-button:active {
+    background-color: #455e50;
+}
+
+.menu-button.menu-selected, .menu-button:focus {
+    border-color: #f2c07c;
+}
+
+.menu-primary {
+    min-height: 54px;
+    color: #202119;
+    background-color: #eab976;
+    border-color: #eab976;
+    margin-bottom: 12px;
+}
+
+.menu-primary:hover, .menu-primary:active {
+    background-color: #f9cf96;
+}
+
+.menu-primary.menu-selected, .menu-primary:focus {
+    border-color: #fff0c8;
+}
+
+.menu-secondary {
+    background-color: #202c29;
+    color: #bfd0c3;
+}
+
+.menu-back, .menu-step {
+    min-width: 48px;
+    -unity-text-align: middle-center;
+    margin: 0;
+}
+
+.menu-danger, .menu-danger-outline {
+    color: #ffd2be;
+    background-color: #442e29;
+    border-color: #8c594a;
+}
+
+.menu-danger:hover, .menu-danger-outline:hover,
+.menu-danger:active, .menu-danger-outline:active {
+    background-color: #633d33;
+}
+
+.menu-sound {
+    align-items: center;
+    flex-direction: row;
+}
+
+.menu-volume {
+    margin: 0;
+    min-width: 85px;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+
+.menu-compact {
+    padding: 17px;
+}
+
+.menu-compact .menu-home {
+    max-width: 510px;
+    flex-direction: column;
+}
+
+.menu-compact .menu-hero {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin-right: 0;
+    margin-bottom: 10px;
+}
+
+.menu-compact .menu-art {
+    min-height: 122px;
+}
+
+.menu-compact .menu-title-block {
+    padding: 13px 18px 17px;
+}
+
+.menu-compact .menu-title {
+    font-size: 37px;
+}
+
+.menu-compact .menu-actions {
+    width: 100%;
+    padding: 14px 18px 11px;
+}
+
+.menu-compact .menu-panel {
+    padding: 14px 14px 8px;
+}
+
+.menu-compact .menu-heading {
+    font-size: 26px;
+    margin-left: 9px;
+}
+
+.menu-compact .menu-header {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}

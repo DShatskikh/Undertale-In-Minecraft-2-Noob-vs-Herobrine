@@ -68,7 +68,7 @@ public sealed class HeroStand : BannedUsable
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/e0Ладно давай если ты одолеешь меня, то я тебе уступлю.",
+                "/e0Ладно давай нападай.",
                 "/n0Может я просто сражусь первым?",
                 "/e0Нет.",
             }, false);

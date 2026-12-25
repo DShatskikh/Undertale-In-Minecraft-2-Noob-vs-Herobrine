@@ -1,12 +1,24 @@
 ﻿using System.Collections;
+using UnityEngine;
 
 public sealed class Palisos : BannedUsable
 {
-    protected override int _id => 20;
-    protected override string _message => "/p0Чувак, че как?";
+    private MoverEntity _mover;
     
+    protected override int _id => 20;
+    protected override string _message => "/p0Чувак...";
+    
+    protected override void Start()
+    {
+        base.Start();
+        _mover = GetComponent<MoverEntity>();
+        _mover.StartMove();
+    }
+
     public override IEnumerator AwaitUse()
     {
+        _mover.StopMove();
+        
         if (Stats.Instance.Data[6] == 1)
         {
             yield return AwaitBan();
@@ -15,14 +27,17 @@ public sealed class Palisos : BannedUsable
         {
             Player.Instance.enabled = false;
 
+            EffectHelper.StartDialogueEffect(transform);
             yield return DialogueWindow.StartDialogue(new[]
             {
-                "/p0Чувак, че как?",
-                "/p0Я заблудился.*Не обращай внимание.",
-                "/p0Я хочу сам найти выход.",
+                "/p0Я хожу по этому лабиринту уже несколько часов!",
+                "/p0Не обращай внимание.",
+                "/p0Я просто очень не хочу на работу.",
             }, false);
             
             Player.Instance.enabled = true;
         }
+        
+        _mover.StartMove();
     }
 }

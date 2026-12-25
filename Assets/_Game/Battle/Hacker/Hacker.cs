@@ -15,6 +15,9 @@ public sealed class Hacker : Enemy
 
     [SerializeField]
     private AttacksPool[] _attacks;
+
+    [SerializeField]
+    private AudioSource _banSFX, _dangerSFX, _flyFallSFX, _flySFX;
     
     // Троллит игрока если тот опустит его здоровье до 0 и будет еще 3 хода где он будет ржать и странная мини атака
     
@@ -114,11 +117,15 @@ public sealed class Hacker : Enemy
         _admin.transform.localPosition = _admin.transform.localPosition.SetY(1.92f);
         _admin.SetActive(true);
 
+        _flyFallSFX.Play();
+        
         while (_admin.transform.localPosition.y > 0)
         {
             _admin.transform.localPosition = _admin.transform.localPosition.AddY(-Time.deltaTime * 1);
             yield return null;
         }
+        
+        _dangerSFX.Play();
         
         while (_view.transform.localPosition.x > -0.66f)
         {
@@ -145,18 +152,21 @@ public sealed class Hacker : Enemy
         yield return EnemyMessageBox.AwaitWriting(new Vector2(2.18f, 2.71f), 
             "Ты будешь наказан пока не научишься себя вести.", true);
         
-        yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
-            "<shake>Не надо дядя");
+        // yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
+        //     "<shake>Не надо дядя");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(2.18f, 2.71f), 
             "<shake>НЕЕЕЕЕТ!");
         
         yield return new WaitForSeconds(1);
+        _banSFX.Play();
         _view.gameObject.SetActive(false);
         yield return new WaitForSeconds(1);
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
             "Не обращай внимание, считай что ты победил.", true);
+        
+        _flySFX.Play();
         
         while (_admin.transform.localPosition.y < 1.92f)
         {

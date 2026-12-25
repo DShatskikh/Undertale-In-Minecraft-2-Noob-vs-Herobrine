@@ -56,6 +56,7 @@ public sealed class Outro_1 : MonoBehaviour
                 Stats.Instance.LevelName = "Home";
                 SceneManager.LoadScene("Overworld");
                 SceneManager.LoadScene("Home", LoadSceneMode.Additive);
+                Blackout.Hide();
             }
         }
         

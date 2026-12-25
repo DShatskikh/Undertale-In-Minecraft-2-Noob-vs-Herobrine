@@ -376,7 +376,7 @@ Transform:
   m_GameObject: {fileID: 226456622}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1, y: -0.32999992, z: 0}
+  m_LocalPosition: {x: -1, y: -0.10899997, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -841,7 +841,7 @@ Transform:
   m_GameObject: {fileID: 597503458}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.010000229, y: -0.3699999, z: 0}
+  m_LocalPosition: {x: 0.010000229, y: -0.149, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4799,7 +4799,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.0399673, y: 0}
+  m_Offset: {x: 0.0399673, y: 0.1021204}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -4809,7 +4809,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3.3780265, y: 1}
+  m_Size: {x: 3.3780265, y: 0.7957592}
   m_EdgeRadius: 0
 --- !u!4 &684746964
 Transform:
@@ -4820,7 +4820,7 @@ Transform:
   m_GameObject: {fileID: 684746961}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.51, y: -2.5, z: 0}
+  m_LocalPosition: {x: -5.51, y: -2.639, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4910,7 +4910,7 @@ Transform:
   m_GameObject: {fileID: 696109473}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.0500002, y: -0.3599999, z: 0}
+  m_LocalPosition: {x: 1.0500002, y: -0.13899994, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9624,7 +9624,7 @@ GameObject:
   - component: {fileID: 1819559140}
   - component: {fileID: 1819559139}
   m_Layer: 0
-  m_Name: Trigger
+  m_Name: Trigger (Mob Arena)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16768,6 +16768,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 5b357c5d992398d44b35f3217e159a48, type: 3}
+  _isIgnoreGenocide: 0
 --- !u!4 &8123806894197764312
 Transform:
   m_ObjectHideFlags: 0

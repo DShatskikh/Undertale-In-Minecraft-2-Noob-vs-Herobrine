@@ -1,8 +1,11 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using YG;
 
 public sealed class BattleManager : MonoBehaviour
 {
@@ -123,11 +126,13 @@ public sealed class BattleManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        
+        YG2.onRewardAdv += RewardVideoEvent;
     }
 
     private void Start()
     {
-        StartItems = Stats.Instance.Items;
+        StartItems = Stats.Instance.Items.ToArray();
         StartMaxHP = Stats.Instance.MaxHP;
         Stats.Instance.HP = Stats.Instance.MaxHP;
         _mercyLabel.Init(2, 0);
@@ -141,6 +146,11 @@ public sealed class BattleManager : MonoBehaviour
             _blackout.gameObject.SetActive(true);
             _blackout.color = new Color(0, 0, 0, 1);
         }
+    }
+
+    private void OnDestroy()
+    {
+        YG2.onRewardAdv -= RewardVideoEvent;
     }
 
     private void Update()
@@ -483,7 +493,16 @@ public sealed class BattleManager : MonoBehaviour
             
             if (InputManager.Instance.IsSubmitDown)
             {
-                StartCoroutine(AwaitUseItem());
+                var item = GetAllItems()[ItemsIndex];
+
+                if (item == "Ads")
+                {
+                    YG2.RewardedAdvShow("ADS");
+                }
+                else
+                {
+                    StartCoroutine(AwaitUseItem());
+                }
             }
             else if (InputManager.Instance.IsCancelDown)
             {
@@ -517,10 +536,18 @@ public sealed class BattleManager : MonoBehaviour
                         ItemsIndex = 3;
                         _squeakSFX.Play();
                     }
-                    else if (ItemsIndex == 3 && allItems.Length > 4)
+                    else if (ItemsIndex == 3)
                     {
-                        ItemsIndex = allItems.Length > 6 ? 6 : 4;
-                        IsKarmaniPage_2 = true;
+                        if (allItems.Length > 4)
+                        {
+                            ItemsIndex = allItems.Length > 6 ? 6 : 4;
+                            IsKarmaniPage_2 = true;
+                        }
+                        else
+                        {
+                            ItemsIndex = 2;
+                        }
+                        
                         _squeakSFX.Play();
                     }
                     else if (ItemsIndex == 4)
@@ -569,7 +596,7 @@ public sealed class BattleManager : MonoBehaviour
                             ItemsIndex = 4;
                             IsKarmaniPage_2 = true;
                         }
-                        else
+                        else if (allItems.Length > 1)
                         {
                             ItemsIndex = 1;  
                         }
@@ -581,26 +608,33 @@ public sealed class BattleManager : MonoBehaviour
                         ItemsIndex = 0;
                         _squeakSFX.Play();
                     }
-                    else if (ItemsIndex == 2 && allItems.Length > 4)
+                    else if (ItemsIndex == 2)
                     {
                         if (allItems.Length > 7)
                         {
                             ItemsIndex = 7;
+                            IsKarmaniPage_2 = true;
                         }
                         else if (allItems.Length > 6)
                         {
                             ItemsIndex = 6;
+                            IsKarmaniPage_2 = true;
                         }
                         else if (allItems.Length > 5)
                         {
                             ItemsIndex = 5;
+                            IsKarmaniPage_2 = true;
                         }
-                        else
+                        else if (allItems.Length > 4)
                         {
                             ItemsIndex = 4;
+                            IsKarmaniPage_2 = true;
+                        }
+                        else if (allItems.Length > 2)
+                        {
+                            ItemsIndex = 3;
                         }
                         
-                        IsKarmaniPage_2 = true;
                         _squeakSFX.Play();
                     }
                     else if (ItemsIndex == 3)
@@ -689,12 +723,12 @@ public sealed class BattleManager : MonoBehaviour
                         ItemsIndex = 3;
                         _squeakSFX.Play();
                     }
-                    else if (ItemsIndex == 2 && allItems.Length > 4)
+                    else if (ItemsIndex == 2)
                     {
                         ItemsIndex = 0;
                         _squeakSFX.Play();
                     }
-                    else if (ItemsIndex == 3 && allItems.Length > 5)
+                    else if (ItemsIndex == 3)
                     {
                         ItemsIndex = 1;
                         _squeakSFX.Play();
@@ -823,7 +857,7 @@ public sealed class BattleManager : MonoBehaviour
         allItems.Add("Ads"); // Реклама
         return allItems.ToArray();
     }
-    
+
     private void OpenItems()
     {
         var allItems = GetAllItems();
@@ -894,16 +928,6 @@ public sealed class BattleManager : MonoBehaviour
 
     private IEnumerator AwaitUseItem()
     {
-        var activeItems = 0;
-
-        foreach (var item1 in Stats.Instance.Items)
-        {
-            if (!string.IsNullOrEmpty(item1))
-            {
-                activeItems++;
-            }
-        }
-        
         var item = GetAllItems()[ItemsIndex];
         Stats.Instance.RemoveItem(item);
         
@@ -932,7 +956,7 @@ public sealed class BattleManager : MonoBehaviour
             
             message += ((Stats.Instance.HP + Stats.GetItemHP(item) >= Stats.Instance.MaxHP)
                 ? "*По какой-то причине вы восстановили всё ОЗ."
-                : $"*По какой-то причине вы  восстановили <Color=\"yellow\">{Stats.GetItemHPText(item)}</Color>ОЗ.");
+                : $"*По какой-то причине вы восстановили <Color=\"yellow\">{Stats.GetItemHPText(item)}</Color>ОЗ.");
         }
         
         if (item == "GoldApple")
@@ -962,7 +986,7 @@ public sealed class BattleManager : MonoBehaviour
         Stats.Instance.HP += add;
         _healthSFX.Play();
     }
-    
+
     public void WriteMessage(string message)
     {
         MainText.gameObject.SetActive(true);
@@ -979,6 +1003,7 @@ public sealed class BattleManager : MonoBehaviour
      * 4 - Fight
      * 5 - Act
      */
+
     public void SelectScreen(int index)
     {
         if (index >= 0 && index <= 3)
@@ -1307,9 +1332,14 @@ public sealed class BattleManager : MonoBehaviour
         }
 
         if (Enemies[FightSelectIndex].ID == "Mob Arena" 
-            || Enemies[FightSelectIndex].ID == "Admin")
+            || Enemies[FightSelectIndex].ID == "Admin"
+            || Enemies[FightSelectIndex].ID == "Cat")
         {
             damage = 0;
+        }
+        else if (Enemies[FightSelectIndex].ID == "Herobrine")
+        {
+            damage -= 2;
         }
         
         if (damage > 0)
@@ -1379,12 +1409,12 @@ public sealed class BattleManager : MonoBehaviour
         RollBackData();
         CoroutineRunner.Instance.StartCoroutine(AwaitExit());
     }
-    
+
     public void StartTurn()
     {
         StartCoroutine(AwaitStartTurn());
     }
-    
+
     public void EndTurn()
     {
         if (SelectScreenIndex != 0)
@@ -1395,7 +1425,7 @@ public sealed class BattleManager : MonoBehaviour
 
     private IEnumerator AwaitEndTurn()
     {
-        if (ActIndex != 0)
+        if (!(SelectScreenIndex == 1 && ActIndex == 0))
             HideButtons();
         
         Heart.Instance.gameObject.SetActive(false);
@@ -1457,7 +1487,7 @@ public sealed class BattleManager : MonoBehaviour
         Progress = 0;
         IsEnemyTurn = true;
     }
-    
+
     public IEnumerator AwaitStartTurn()
     {
         Turn++;
@@ -1512,7 +1542,7 @@ public sealed class BattleManager : MonoBehaviour
             button.enabled = true;
         }
     }
-    
+
     public IEnumerator AwaitSetFrame(Vector2 size)
     {
         const float SPEED = 6f;
@@ -1529,9 +1559,14 @@ public sealed class BattleManager : MonoBehaviour
     {
         _frame.GetComponent<Frame>().SetFrame(size);
     }
-    
+
     public IEnumerator AwaitExit()
     {
+        if (Enemies.Count != 0)
+        {
+            YandexAnalytics.Instance.Send("Победили", Enemies[0].ID);
+        }
+        
         if (Stats.Instance.Data[32] == 2 
             || (Stats.Instance.Data[33] == 2 
                 && Stats.Instance.Data[34] == 2 
@@ -1564,11 +1599,31 @@ public sealed class BattleManager : MonoBehaviour
         SceneManager.SetActiveScene(SceneManager.GetSceneByName("Overworld"));
         Player.Instance.transform.position = Stats.Instance.Position;
         SceneManager.LoadScene(Stats.Instance.LevelName, LoadSceneMode.Additive);
-
-        yield return SceneManager.UnloadSceneAsync("Battle", UnloadSceneOptions.UnloadAllEmbeddedSceneObjects);
+        
+        SaveManager.Save();
+        
         Debug.Log("Перешли на другой уровень");
+        CoroutineRunner.Instance.StartCoroutine(AwaitHideBlackoutTransition());
+        
+        yield return SceneManager.UnloadSceneAsync("Battle", UnloadSceneOptions.UnloadAllEmbeddedSceneObjects);
     }
-    
+
+    private IEnumerator AwaitHideBlackoutTransition()
+    {
+        var blackout = Instantiate(Resources.Load<SpriteRenderer>("Blackout"));
+        blackout.color = blackout.color.SetA(0.5f);
+        
+        while (blackout.color.a > 0)
+        {
+            yield return null;
+            var color = blackout.color;
+            color.a -= Time.deltaTime;
+            blackout.color = color;
+        }
+        
+        Destroy(blackout.gameObject);
+    }
+
     public bool IsEnemySelected(Enemy enemy)
     {
         if (SelectScreenIndex == 0 && Enemies[FightSelectIndex].IsActive)
@@ -1641,5 +1696,13 @@ public sealed class BattleManager : MonoBehaviour
         MainText.gameObject.SetActive(false);
         HideButtons();
         Heart.Instance.enabled = true;
+    }
+
+    private void RewardVideoEvent(string obj)
+    {
+        if (obj == "ADS")
+            StartCoroutine(AwaitUseItem());
+        else
+            Debug.Log("Реклама ничего не выдаёт -_-");
     }
 }

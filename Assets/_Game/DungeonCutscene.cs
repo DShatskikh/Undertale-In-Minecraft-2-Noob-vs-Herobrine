@@ -11,7 +11,7 @@ public sealed class DungeonCutscene : MonoBehaviour
     
     private IEnumerator Start()
     {
-        if (Stats.Instance.Data[44] == 1 || Stats.Instance.Data[7] == 1)
+        if (Stats.Instance.Data[45] == 1 || Stats.Instance.Data[7] == 1)
         {
             gameObject.SetActive(false);
             yield break;
@@ -47,7 +47,7 @@ public sealed class DungeonCutscene : MonoBehaviour
             "/n0Я был так близок...",
         }, true);
 
-        Stats.Instance.Data[44] = 1;
+        Stats.Instance.Data[45] = 1;
         Player.Instance.enabled = true;
     }
 }

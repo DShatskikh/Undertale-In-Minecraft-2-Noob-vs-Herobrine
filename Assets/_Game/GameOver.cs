@@ -2,6 +2,7 @@ using System.Collections;
 using Febucci.TextAnimatorForUnity;
 using TMPro;
 using UnityEngine;
+using YG;
 
 public sealed class GameOver : MonoBehaviour
 {
@@ -73,6 +74,19 @@ public sealed class GameOver : MonoBehaviour
             yield return null;
         }
 
+        if (Stats.Instance.Opening == Stats.OpeningStage.AdminTutorial)
+        {
+            StartBattleScreen.StartAdminTutorial();
+            yield break;
+        }
+
+        if (Stats.Instance.LevelName == "Theatre" && Stats.Instance.TheatreGrox == Stats.GroxShowStage.Challenge)
+        {
+            Stats.Instance.HP = Stats.Instance.MaxHP;
+            SwitchingLevel.SwitchingNotWorld();
+            yield break;
+        }
+
         Stats.Instance.LevelName = Stats.Instance.Data[3] switch
         {
             0 => "Spawn (0, 0)",
@@ -89,6 +103,7 @@ public sealed class GameOver : MonoBehaviour
             3 => new Vector3(0f, 0f, 0),
         };
         
+        YG2.InterstitialAdvShow();
         SwitchingLevel.SwitchingNotWorld();
     }
 }
