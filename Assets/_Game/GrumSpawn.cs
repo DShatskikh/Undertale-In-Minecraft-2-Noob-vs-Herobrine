@@ -40,7 +40,8 @@ public sealed class GrumSpawn : BannedUsable
             yield return DialogueWindow.StartDialogue(new string[]
             {
                 "/g1Спасибо.",
-                "/g1Благодаря тебе я понял что мне не нужно прятать свой скин!"
+                "/g1Благодаря тебе я понял...",
+                "/g1...что мне не нужно прятать свой скин!"
             }, false);
             
             Stats.Instance.Data[8] = 0;
@@ -55,7 +56,8 @@ public sealed class GrumSpawn : BannedUsable
             yield return DialogueWindow.StartDialogue(new string[]
             {
                 "/g1Спасибо.",
-                "/g1Благодаря тебе я понял что мне не нужно прятать свой скин!"
+                "/g1Благодаря тебе я понял...",
+                "/g1...что мне не нужно прятать свой скин!"
             }, false);
             
             Player.Instance.enabled = true;
@@ -74,10 +76,10 @@ public sealed class GrumSpawn : BannedUsable
             {
                 yield return DialogueWindow.StartDialogue(new string[]
                 {
-                    "/g0Ты хочешь сразится?",
+                    "/g0Ты хочешь сразиться?",
                 }, false);
             
-                yield return SelectWindow.StartSelect("Сразится?", "Да", "Нет");
+                yield return SelectWindow.StartSelect("Сразиться?", "Да", "Нет");
             
                 if (!SelectWindow.IsRight)
                 {
@@ -100,7 +102,7 @@ public sealed class GrumSpawn : BannedUsable
                     "/g0Хочешь взять реванш?",
                 }, false);
                 
-                yield return SelectWindow.StartSelect("Сразится?", "Да", "Нет");
+                yield return SelectWindow.StartSelect("Сразиться?", "Да", "Нет");
             
                 if (!SelectWindow.IsRight)
                 {
@@ -131,9 +133,9 @@ public sealed class GrumSpawn : BannedUsable
                     "/g0Я потратил кучу денег на лицензионный ключ... ",
                     "/g0чтобы ходить с крутым скином.",
                     "/g0Но кто-то зарегистрировал мой ник в пиратской...",
-                    "/g0системе скинов за 0 рублей и теперь мне приходится...",
-                    "/g0носить тыкву чтобы никто не видел мой уродский скин.",
-                    "/n0Оу сочувствую.",
+                    "/g0системе скинов за 0 рублей, и теперь мне приходится...",
+                    "/g0носить тыкву, чтобы никто не видел мой уродский скин.",
+                    "/n0Оу, сочувствую.",
                 }, false);
                 
                 _isSpeak = true;

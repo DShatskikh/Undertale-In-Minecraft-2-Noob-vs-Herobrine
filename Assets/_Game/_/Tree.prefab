@@ -4856,6 +4856,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6285704753469475885}
   - component: {fileID: 445632134368618090}
+  - component: {fileID: 2100637676416623290}
   m_Layer: 0
   m_Name: Tree
   m_TagString: Untagged
@@ -4926,6 +4927,19 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.7581424, y: 0.49112076}
   m_EdgeRadius: 0
+--- !u!114 &2100637676416623290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2021465758812972305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd4d4a648f474304b377c63f1c7ab6a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _particle: {fileID: 3927402842919913454}
 --- !u!1 &2704944675835835858
 GameObject:
   m_ObjectHideFlags: 0

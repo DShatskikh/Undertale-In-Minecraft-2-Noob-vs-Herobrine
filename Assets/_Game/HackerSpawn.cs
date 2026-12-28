@@ -3,7 +3,7 @@
 public sealed class HackerSpawn : BannedUsable
 {
     protected override int _id => 15;
-    protected override string _message => "/h0Хочешь со мной сразится?";
+    protected override string _message => "/h0Хочешь со мной сразиться?";
 
     private bool _isSpeak;
     
@@ -29,13 +29,13 @@ public sealed class HackerSpawn : BannedUsable
 
             if (Stats.Instance.Data[31] == 0)
             {
-                yield return SelectWindow.StartSelect("Ты решил сразится?", "Да", "Нет");
+                yield return SelectWindow.StartSelect("Ты решил сразиться?", "Да", "Нет");
 
                 if (!SelectWindow.IsRight)
                 {
                     yield return DialogueWindow.StartDialogue(new string[]
                     {
-                        "/h0Кажется я забыл представится.",
+                        "/h0Кажется, я забыл представиться.",
                         "/h0Я величайший хакер в истории!",
                         "/h0Узри же силу читов!!!",
                     }, true);
@@ -63,7 +63,7 @@ public sealed class HackerSpawn : BannedUsable
                     "/h0Хочешь взять реванш?",
                 }, true);
                 
-                yield return SelectWindow.StartSelect("Сразится?", "Да", "Нет");
+                yield return SelectWindow.StartSelect("Сразиться?", "Да", "Нет");
 
                 if (!SelectWindow.IsRight)
                 {
@@ -96,10 +96,10 @@ public sealed class HackerSpawn : BannedUsable
             {
                 yield return DialogueWindow.StartDialogue(new string[]
                 {
-                    "/h0Хочешь со мной сразится?",
+                    "/h0Хочешь со мной сразиться?",
                     "/h0Я одолею тебя своими читами.",
-                    "/n0Эй, так не честно!",
-                    "/h0Ну пожалуйста я уже всех победил.*Мне скучно.",
+                    "/n0Эй, так нечестно!",
+                    "/h0Ну пожалуйста, я уже всех победил.*Мне скучно.",
                     "/n0Нет.",
                 }, true);
 

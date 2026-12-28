@@ -33,28 +33,18 @@ public sealed class Cat : Usable
             {
                 "/c0<b>Мяу.",
                 "/n0Котик?",
-                "/c0Ты прячешься от своего могущества.",
+                "Этот котик пытается сказать что вы должны встать на <Color=\"red\">ПУТЬ ЗЛА</Color>.", // Ты прячешься от своего могущества
                 "/n0Котик, что ты такое мяукаешь?",
-                "/c0Возьми <Color=\"red\">Палку Админа</Color> и забань всех игроков.",
-                "/n0Нет я не буду этого делать!",
-                "/c0Покажи им своë МОГУЩЕСТВО!",
+                "Вы должны забанить Херобрина за то что он разрушил ваш дом.", // <Color="red">Палку Админа</Color>
+                "И за одно всех игроков.", // <Color="red">Палку Админа</Color>
+                "Ведь кого защищает эта система?",
+                "Вы должны сломать её и показать им всем своё МОГУЩЕСТВО!",
+                "/n0Котик это ты сказал?",
+                "/c0<b>Мяу?",
             }, false);
 
             // Выбор
-            yield return SelectWindow.StartSelect("Встать на путь <Color=\"red\">ЗЛА</Color>?", "Да", "Нет");
-
-            if (!SelectWindow.IsRight)
-            {
-                yield return AwaitEvil();
-            }
-            else
-            {
-                yield return DialogueWindow.StartDialogue(new[]
-                {
-                    "(Вы сохранили свою доброту, <waitfor=1.0>но потеряли новый контент.)",
-                    "(Вы можете встать на путь зла в следующий раз.)"
-                }, false);
-            }
+            yield return AwaitSelectEvil();
         }
         else
         {
@@ -63,9 +53,10 @@ public sealed class Cat : Usable
             yield return DialogueWindow.StartDialogue(new[]
             {
                 "/c0Я должен тебе признаться...",
-                "/c0На самом деле я не обычный кот.*У меня есть силы.",
-                "/c0Силы чтобы победить Херобрина и пройти за тебя игру.",
-                "/n0Котик что ты такое мяукаешь?",
+                "/c0Это я направил тебя в Мета мир чтобы ты смог получить истинную концовку...",
+                "/c0На самом деле я необычный кот.*У меня есть силы.",
+                "/c0Силы, чтобы победить Херобрина и пройти за тебя игру.",
+                "/n0Котик, что ты такое мяукаешь?",
                 "/c0Но для этого ты должен победить меня.",
             }, false);
 
@@ -76,6 +67,25 @@ public sealed class Cat : Usable
         Player.Instance.enabled = true;
     }
 
+    private IEnumerator AwaitSelectEvil()
+    {
+        yield return SelectWindow.StartSelect("Встать на путь <Color=\"red\">ПУТЬ ЗЛА</Color>?", "Да", "Нет");
+
+        if (!SelectWindow.IsRight)
+        {
+            yield return AwaitEvil();
+        }
+        else
+        {
+            yield return DialogueWindow.StartDialogue(new[]
+            {
+                "(Вы сохранили свою доброту, <waitfor=1.0>но потеряли новый контент.)",
+                "(Вы можете встать на путь зла в следующем прохождении.)",
+                "(Или еще раз поговорив с котиком.)"
+            }, false);
+        }
+    }
+    
     public override IEnumerator AwaitUse()
     {
         if (Meta.Instance.IsEndEvil)
@@ -92,13 +102,19 @@ public sealed class Cat : Usable
 
             Player.Instance.enabled = true;
         }
+        else
+        {
+            Player.Instance.enabled = false;
+            yield return AwaitSelectEvil();
+            Player.Instance.enabled = true;
+        }
     }
 
     private IEnumerator AwaitEvil()
     {
         yield return DialogueWindow.StartDialogue(new[]
         {
-            "<speed=0.15>(Вы встали на путь <Color=\"red\">ЗЛА</Color>.)"
+            "<speed=0.15>(Вы встали на <Color=\"red\">ПУТЬ ЗЛА</Color>.)"
         }, false);
 
         _evilSFX.Play();

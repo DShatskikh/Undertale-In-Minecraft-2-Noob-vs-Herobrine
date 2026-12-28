@@ -32,8 +32,8 @@ public class Grum : Enemy
 
         Answers = new List<string>()
         {
-            "Грум АТК 5 ЗЩ 3.*Носит тыкву чтобы не пугать своим скином.",
-            "Вы убеждайте Грума что его скин не страшный.*Кажется это работает.",
+            "Грум АТК 5 ЗЩ 3.*Носит тыкву, чтобы не пугать своим скином.",
+            "Вы убеждаете Грума, что его скин не страшен.*Кажется, это работает.",
         };
         
         Relationship = -34;
@@ -87,10 +87,10 @@ public class Grum : Enemy
                         _view.Play("Shake");
                     
                         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                            "<shake>я сейчас подумал, кому вообще какая разница какой у меня скин?");
+                            "<shake>Я сейчас подумал: кому вообще какая разница, какой у меня скин?");
                     
                         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                            "<shake>нужно было просто наслаждаться жизнью и не думать что о тебе подумают.");
+                            "<shake>Нужно было просто наслаждаться жизнью и не думать, что о тебе подумают.");
                     
                         _view.Play("Death");
                     }
@@ -112,7 +112,7 @@ public class Grum : Enemy
                         yield return new WaitUntil(() => _view.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1);
 
                         _isHideHead = true;
-                        Answers[1] = "Вы убеждайте Грума что его скин не страшный.*Кажется в этом небыло необходимости.";
+                        Answers[1] = "Вы убеждаете Грума, что его скин не страшен.*Кажется, в этом не было необходимости.";
                     }
                     
                     continue;

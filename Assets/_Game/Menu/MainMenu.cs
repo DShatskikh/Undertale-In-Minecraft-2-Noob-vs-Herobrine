@@ -1,54 +1,57 @@
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UIElements;
 using YG;
 
-[RequireComponent(typeof(UIDocument))]
 public sealed class MainMenu : MonoBehaviour
 {
     private enum Page
     {
         Home,
         Servers,
+        ServerActions,
         Quests,
         Mail,
-        Settings,
         ResetRun,
         ResetAll
     }
 
-    private static readonly (string Title, string Text)[] Letters =
-    {
-        ("Поговори с торговцем", "Хочешь найти секретный квест? Поговори с торговцем, а потом отправляйся на заброшенный спавн. Удачи!"),
-        ("После бана", "Не расстраивайся из-за бана. Это ещё не конец: впереди ещё несколько концовок. Я в тебя верю!"),
-        ("Ещё один шанс", "Бан ещё не конец. Попробуй пройти игру другим путём и не забудь согласиться с котом."),
-        ("Финишная прямая", "Не ожидал, что ты зайдёшь так далеко. Пройди игру ещё раз, чтобы увидеть, чем всё закончится."),
-        ("Сервер снова работает", "Я починил сервер разработчика. Теперь к нему можно подключиться через меню серверов.")
-    };
+    [SerializeField] private GameObject _main, _server, _quest, _mail, _serverDelete, _serverAllDelete;
+    [SerializeField] private GameObject _developerServerNotAvailable, _developerServerAvailable;
+    [SerializeField] private Camera _camera;
+    [SerializeField] private Transform _heart, _background;
+    [SerializeField] private GameObject[] _mainIcons, _serverFrames;
+    [SerializeField] private GameObject _serverIcon;
+    [SerializeField] private AudioSource _sfxSelect, _sfxClick;
+    [SerializeField] private TextButton[] _mainButtons, _serverButtons, _serverSelectButtons;
+    [SerializeField] private TextButton[] _serverDeleteButtons, _serverAllDeleteButtons;
+    [SerializeField] private TextButton _mailButton, _mailBack, _mailPageButton, _questBack;
+    [SerializeField] private TextMeshPro _mailTitle, _unreadBadge;
+    [SerializeField] private TextMeshPro[] _mailLabels, _questStatuses;
 
-    [SerializeField] private StyleSheet _styleSheet;
-    [SerializeField] private Sprite _landscape;
-    [SerializeField] private AudioSource _sfxSelect;
-    [SerializeField] private AudioSource _sfxClick;
-
-    private readonly List<Button> _buttons = new();
-    private UIDocument _document;
-    private VisualElement _layout;
-    private ScrollView _scroll;
+    private readonly List<TextButton> _choices = new();
+    private string[] _letters;
     private Page _page;
-    private Button _selected;
+    private int _selected;
     private int _lastActionFrame = -1;
+    private int _mailPage;
+    private float _cameraSize;
+    private bool _ready;
     private bool _launching;
+    private bool _developerServer;
+    private bool _backgroundRight = true;
 
-    private bool CanInteract => isActiveAndEnabled && !_launching && _lastActionFrame != Time.frameCount
+    private bool CanInteract => _ready && !_launching && _lastActionFrame != Time.frameCount
         && !YG2.isPauseGame && !YG2.nowAdsShow;
+
+    private int MailPageCount => (Meta.Instance.Messages.Count + _mailLabels.Length - 1) / _mailLabels.Length;
 
     private IEnumerator Start()
     {
+        _cameraSize = _camera.orthographicSize;
         if (!YG2.isSDKEnabled)
             yield return new WaitUntil(() => YG2.isSDKEnabled);
 
@@ -59,201 +62,206 @@ public sealed class MainMenu : MonoBehaviour
         if (UpdateLetters() || !wasInMenu)
             SaveManager.Save();
 
-        _document = GetComponent<UIDocument>();
-        var root = _document.rootVisualElement;
-        root.styleSheets.Add(_styleSheet);
-        root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
-        root.RegisterCallback<NavigationSubmitEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
-        root.RegisterCallback<GeometryChangedEvent>(evt => SetCompact(evt.newRect.width));
-        Show(Page.Home);
+        _letters = new[]
+        {
+            _mailLabels[0].text,
+            _mailLabels[1].text,
+            "Бан ещё не конец. Попробуй пройти игру другим путём и не забудь согласиться с котом.",
+            _mailLabels[2].text,
+            _mailLabels[3].text
+        };
+
+        Bind(_mainButtons[0], () => Show(Page.Servers, _serverButtons[0]));
+        Bind(_mainButtons[1], () => Show(Page.Quests, _questBack));
+        Bind(_mainButtons[2], () => Application.OpenURL("https://yandex.ru/games/developer/60379"));
+        Bind(_mailButton, OpenMail);
+        Bind(_serverButtons[0], () => SelectServer(false));
+        Bind(_serverButtons[1], () => SelectServer(true));
+        Bind(_serverButtons[2], GoBack);
+        Bind(_serverSelectButtons[0], LaunchServer);
+        Bind(_serverSelectButtons[1], () => Show(Page.ResetRun, _serverDeleteButtons[1]));
+        Bind(_serverSelectButtons[2], () => Show(Page.ResetAll, _serverAllDeleteButtons[1]));
+        Bind(_serverDeleteButtons[0], () => ResetProgress(false));
+        Bind(_serverDeleteButtons[1], GoBack);
+        Bind(_serverAllDeleteButtons[0], () => ResetProgress(true));
+        Bind(_serverAllDeleteButtons[1], GoBack);
+        Bind(_questBack, GoBack);
+        Bind(_mailBack, GoBack);
+        _mailPageButton.Click += () =>
+        {
+            if (CanInteract && _page == Page.Mail && MailPageCount > 1)
+                ChangeMailPage(1);
+        };
+
+        Show(Page.Home, _mainButtons[0]);
+        _ready = true;
         YG2.InterstitialAdvShow();
     }
 
     private void Update()
     {
+        const float layoutAspect = 16f / 9f;
+        // _camera.orthographicSize = _cameraSize * Mathf.Max(1f, layoutAspect / _camera.aspect);
+
+        var backgroundPosition = _background.localPosition;
+        backgroundPosition.x = Mathf.MoveTowards(backgroundPosition.x, _backgroundRight ? 8f : -8f, Time.deltaTime / 2f);
+        _background.localPosition = backgroundPosition;
+        if (Mathf.Abs(backgroundPosition.x) >= 8f)
+            _backgroundRight = backgroundPosition.x < 0f;
+
         var input = InputManager.Instance;
-        if (!input || _selected == null || !CanInteract)
+        if (!input || !CanInteract)
             return;
 
         if (input.IsCancelDown && _page != Page.Home)
         {
+            _lastActionFrame = Time.frameCount;
             _sfxClick.Play();
             GoBack();
             return;
         }
 
-        if (input.VerticalDown && input.Vertical != 0)
-            MoveSelection(input.Vertical > 0 ? -1 : 1);
-        else if (input.HorizontalDown && input.Horizontal != 0)
-            MoveSelection(input.Horizontal > 0 ? 1 : -1);
+        var horizontal = _page is Page.ServerActions or Page.ResetRun or Page.ResetAll;
+        if (_page == Page.Mail && MailPageCount > 1)
+        {
+            var scroll = Input.mouseScrollDelta.y;
+            if (input.HorizontalDown && input.Horizontal != 0)
+                ChangeMailPage(input.Horizontal > 0 ? 1 : -1);
+            else if (scroll != 0)
+                ChangeMailPage(scroll < 0 ? 1 : -1);
+        }
+        else if (horizontal ? input.HorizontalDown : input.VerticalDown)
+        {
+            var axis = horizontal ? input.Horizontal : -input.Vertical;
+            if (axis != 0 && _choices.Count > 1)
+            {
+                Select((_selected + (axis > 0 ? 1 : -1) + _choices.Count) % _choices.Count);
+                _sfxSelect.Play();
+            }
+        }
 
-        if (input.IsSubmitDown && _selected != null)
-            Activate(_selected);
+        if (input.IsSubmitDown)
+            _choices[_selected].Click?.Invoke();
     }
 
-    private void Show(Page page, string focus = null)
+    private void Bind(TextButton button, Action action)
+    {
+        button.Click += () =>
+        {
+            var index = _choices.IndexOf(button);
+            if (!CanInteract || index < 0)
+                return;
+
+            _lastActionFrame = Time.frameCount;
+            Select(index);
+            _sfxClick.Play();
+            action();
+        };
+    }
+
+    private void Show(Page page, TextButton focus)
     {
         _page = page;
-        _lastActionFrame = Time.frameCount;
-        _buttons.Clear();
-        _selected = null;
-
-        var root = _document.rootVisualElement;
-        root.Clear();
-        _layout = Element(root, "menu");
-        SetCompact(root.resolvedStyle.width);
-
-        if (page == Page.Home)
-        {
-            BuildHome();
-        }
-        else
-        {
-            var panel = Element(_layout, "menu-panel");
-            var header = Element(panel, "menu-header");
-            var back = AddButton(header, "back", "‹ Назад", GoBack, "menu-back");
-            Label(header, page switch
-            {
-                Page.Servers => "Серверы",
-                Page.Quests => "Квесты",
-                Page.Mail => "Почта",
-                Page.Settings => "Настройки",
-                Page.ResetRun => "Удалить сохранение?",
-                Page.ResetAll => "Сбросить весь прогресс?",
-                _ => string.Empty
-            }, "menu-heading");
-
-            _scroll = new ScrollView
-            {
-                name = "page-content",
-                horizontalScrollerVisibility = ScrollerVisibility.Hidden
-            };
-            _scroll.AddToClassList("menu-page-content");
-            panel.Add(_scroll);
-
-            _buttons.Remove(back);
-            switch (page)
-            {
-                case Page.Servers:
-                    BuildServers();
-                    break;
-                case Page.Quests:
-                    BuildQuests();
-                    break;
-                case Page.Mail:
-                    BuildMail();
-                    break;
-                case Page.Settings:
-                    BuildSettings();
-                    break;
-                case Page.ResetRun:
-                case Page.ResetAll:
-                    BuildReset(page == Page.ResetAll);
-                    break;
-            }
-            _buttons.Add(back);
-        }
-
-        var requested = focus == null ? null : _buttons.Find(button => button.name == focus);
-        Select(requested ?? _buttons[0]);
-    }
-
-    private void BuildHome()
-    {
-        var home = Element(_layout, "menu-home");
-        var hero = Element(home, "menu-hero");
-        var art = Element(hero, "menu-art");
-        art.style.backgroundImage = new StyleBackground(_landscape);
-        var title = Element(hero, "menu-title-block");
-        Label(title, "АНДЕРТЕЙЛ В МАЙНКРАФТЕ", "menu-kicker");
-        Label(title, "Нубик против\nХеробрина", "menu-title");
-
-        _scroll = null;
-        var actions = Element(home, "menu-actions");
-        var hasSave = SaveManager.IsSave();
-        Label(actions, hasSave ? "Сохранение найдено" : "Начните историю с битвы с Админом", "menu-status");
-        AddButton(actions, "play", hasSave ? "Продолжить" : "Новая игра", LaunchGame, "menu-primary");
-        AddButton(actions, "servers", "Серверы", () => Show(Page.Servers));
-        AddButton(actions, "quests", "Квесты", () => Show(Page.Quests));
-        var unread = Meta.Instance.Messages.Count(message => !message.IsRead);
-        AddButton(actions, "mail", unread == 0 ? "Почта" : $"Почта · {unread} новых", OpenMail);
-        AddButton(actions, "settings", "Настройки", () => Show(Page.Settings));
-        AddButton(actions, "other-games", "Другие игры ↗",
-            () => Application.OpenURL("https://yandex.ru/games/developer/60379"), "menu-secondary");
-    }
-
-    private void BuildServers()
-    {
-        var main = Card(_scroll, "KystikCraft", "Основная история");
-        AddButton(main, "connect-main", SaveManager.IsSave() ? "Продолжить" : "Подключиться",
-            LaunchGame, "menu-primary");
+        _main.SetActive(page == Page.Home);
+        _server.SetActive(page is Page.Servers or Page.ServerActions);
+        _quest.SetActive(page == Page.Quests);
+        _mail.SetActive(page == Page.Mail);
+        _serverDelete.SetActive(page == Page.ResetRun);
+        _serverAllDelete.SetActive(page == Page.ResetAll);
 
         var developerUnlocked = Meta.Instance.IsEndTheatre;
-        var developer = Card(_scroll, "Сервер разработчика",
-            developerUnlocked ? null : "Откроется после завершения театра.");
-        if (developerUnlocked)
-            AddButton(developer, "connect-developer", "Подключиться", LaunchDeveloperRoom);
+        _developerServerAvailable.SetActive(developerUnlocked);
+        _developerServerNotAvailable.SetActive(!developerUnlocked);
+        _serverFrames[0].SetActive(page == Page.ServerActions && !_developerServer);
+        _serverFrames[1].SetActive(page == Page.ServerActions && _developerServer);
+        _choices.Clear();
 
-        if (SaveManager.IsSave())
-            AddButton(_scroll, "reset-run", "Удалить сохранение",
-                () => Show(Page.ResetRun, "back"), "menu-danger-outline");
-    }
-
-    private void BuildQuests()
-    {
-        var meta = Meta.Instance;
-        AddQuest("Основная история", meta.IsEndPacifist || meta.IsEndGenocide);
-        AddQuest("Заброшенный спавн", meta.IsEndOldSpawn);
-        AddQuest("Секрет разработчика", meta.IsEndEvil);
-        AddQuest("Театр", meta.IsEndTheatre);
-    }
-
-    private void AddQuest(string title, bool complete)
-    {
-        var row = Element(_scroll, "menu-quest");
-        Label(row, title, "menu-quest-title");
-        Label(row, complete ? "Пройдено" : "Впереди", complete ? "menu-complete" : "menu-muted");
-    }
-
-    private void BuildMail()
-    {
-        var messages = Meta.Instance.Messages;
-        if (messages.Count == 0)
+        switch (page)
         {
-            Card(_scroll, "Писем пока нет", "Новые письма появляются по мере прохождения игры.");
-            return;
+            case Page.Home:
+                _choices.AddRange(_mainButtons);
+                _choices.Add(_mailButton);
+                var unreadCount = Meta.Instance.Messages.Count(message => !message.IsRead);
+                _unreadBadge.gameObject.SetActive(unreadCount > 0);
+                _unreadBadge.text = $"+{unreadCount}";
+                break;
+            case Page.Servers:
+                _choices.Add(_serverButtons[0]);
+                if (developerUnlocked)
+                    _choices.Add(_serverButtons[1]);
+                _choices.Add(_serverButtons[2]);
+                break;
+            case Page.ServerActions:
+                _choices.Add(_serverSelectButtons[0]);
+                if (!_developerServer && SaveManager.IsSave())
+                    _choices.Add(_serverSelectButtons[1]);
+                if (!_developerServer)
+                    _choices.Add(_serverSelectButtons[2]);
+                _choices.Add(_serverButtons[2]);
+                break;
+            case Page.Quests:
+                var meta = Meta.Instance;
+                _questStatuses[0].text = QuestStatus(meta.IsEndPacifist || meta.IsEndGenocide);
+                _questStatuses[1].text = QuestStatus(meta.IsEndOldSpawn);
+                _questStatuses[2].text = QuestStatus(meta.IsEndEvil);
+                _questStatuses[3].text = QuestStatus(meta.IsEndTheatre);
+                _choices.Add(_questBack);
+                break;
+            case Page.Mail:
+                DrawMail();
+                _choices.Add(_mailBack);
+                break;
+            case Page.ResetRun:
+                _choices.AddRange(_serverDeleteButtons);
+                break;
+            case Page.ResetAll:
+                _choices.AddRange(_serverAllDeleteButtons);
+                break;
         }
 
-        for (var i = messages.Count - 1; i >= 0; i--)
+        foreach (var button in _serverSelectButtons)
         {
-            var index = messages[i].Index;
-            var (title, text) = index >= 0 && index < Letters.Length
-                ? Letters[index]
-                : ("Письмо из другой версии", "Текст этого письма недоступен.");
-            Card(_scroll, title, text);
+            var available = _choices.Contains(button);
+            button.GetComponent<SpriteRenderer>().color = available ? Color.white : Color.gray;
+            var icon = button.transform.GetChild(0).GetComponent<SpriteRenderer>();
+            var color = icon.color;
+            color.a = available ? 1f : 0.5f;
+            icon.color = color;
+            button.GetComponentInChildren<TextMeshPro>(true).alpha = color.a;
         }
+
+        Select(Mathf.Max(0, _choices.IndexOf(focus)));
     }
 
-    private void BuildSettings()
+    private void Select(int index)
     {
-        var sound = Card(_scroll, "Громкость", null);
-        var row = Element(sound, "menu-sound");
-        AddButton(row, "volume-down", "−", () => ChangeVolume(-5), "menu-step").tooltip = "Тише";
-        Label(row, VolumeText(), "menu-volume").name = "volume-value";
-        AddButton(row, "volume-up", "+", () => ChangeVolume(5), "menu-step").tooltip = "Громче";
+        _selected = index;
+        var button = _choices[index];
+        for (var i = 0; i < _mainIcons.Length; i++)
+            _mainIcons[i].SetActive(button != _mainButtons[i]);
 
-        AddButton(_scroll, "reset-all", "Сбросить весь прогресс",
-            () => Show(Page.ResetAll, "back"), "menu-danger-outline");
+        _serverIcon.SetActive(button != _serverButtons[2]);
+        var position = button.transform.position;
+        _heart.position = new Vector3(position.x + HeartOffset(button), position.y, _heart.position.z);
     }
 
-    private void BuildReset(bool all)
+    private float HeartOffset(TextButton button)
     {
-        Card(_scroll, "Действие нельзя отменить", all
-            ? "Будут удалены сохранение, концовки, письма и доступ к серверу разработчика. Громкость сохранится."
-            : "Текущая игра начнётся заново. Пройденные концовки, письма и доступ к серверу разработчика сохранятся.");
-        AddButton(_scroll, "confirm-reset", all ? "Да, сбросить всё" : "Да, удалить сохранение",
-            () => ResetProgress(all), "menu-danger");
-        AddButton(_scroll, "cancel-reset", "Отмена", GoBack, "menu-secondary");
+        if (button == _mailButton)
+            return 0;
+        if (button == _serverButtons[0] || button == _serverButtons[1])
+            return -5.33f;
+        if (_serverSelectButtons.Contains(button) || _page is Page.ResetRun or Page.ResetAll)
+            return -1.35f;
+        return -2.22f;
+    }
+
+    private static string QuestStatus(bool complete) => complete ? "Пройдено" : "Пройдите игру";
+
+    private void SelectServer(bool developer)
+    {
+        _developerServer = developer;
+        Show(Page.ServerActions, _serverSelectButtons[0]);
     }
 
     private void GoBack()
@@ -261,43 +269,24 @@ public sealed class MainMenu : MonoBehaviour
         switch (_page)
         {
             case Page.Servers:
-                Show(Page.Home, "servers");
+                Show(Page.Home, _mainButtons[0]);
+                break;
+            case Page.ServerActions:
+                Show(Page.Servers, _serverButtons[_developerServer ? 1 : 0]);
                 break;
             case Page.Quests:
-                Show(Page.Home, "quests");
+                Show(Page.Home, _mainButtons[1]);
                 break;
             case Page.Mail:
-                Show(Page.Home, "mail");
-                break;
-            case Page.Settings:
-                Show(Page.Home, "settings");
+                Show(Page.Home, _mailButton);
                 break;
             case Page.ResetRun:
-                Show(Page.Servers, "reset-run");
+                Show(Page.ServerActions, _serverSelectButtons[1]);
                 break;
             case Page.ResetAll:
-                Show(Page.Settings, "reset-all");
+                Show(Page.ServerActions, _serverSelectButtons[2]);
                 break;
         }
-    }
-
-    private void ResetProgress(bool all)
-    {
-        Stats.Instance = Stats.GetDefault();
-        Stats.Instance.IsInMenu = true;
-        if (all)
-        {
-            var volume = Meta.Instance.Volume;
-            Meta.Instance = Meta.GetDefault();
-            Meta.Instance.Volume = volume;
-        }
-        else
-        {
-            Meta.Instance.ResetAnalytics();
-        }
-
-        SaveManager.Save();
-        Show(Page.Home, "play");
     }
 
     private bool UpdateLetters()
@@ -316,7 +305,6 @@ public sealed class MainMenu : MonoBehaviour
             meta.AddMessage(3);
         if (meta.IsEndTheatre)
             meta.AddMessage(4);
-
         return meta.Messages.Count != previousCount;
     }
 
@@ -337,120 +325,73 @@ public sealed class MainMenu : MonoBehaviour
 
         if (changed)
             SaveManager.Save();
-        Show(Page.Mail);
+
+        _mailPage = 0;
+        Show(Page.Mail, _mailBack);
     }
 
-    private void ChangeVolume(int delta)
+    private void ChangeMailPage(int direction)
     {
-        var previousVolume = Meta.Instance.Volume;
-        VolumeSlider.SetVolume(previousVolume + delta);
-        if (Meta.Instance.Volume == previousVolume)
-            return;
+        _lastActionFrame = Time.frameCount;
+        _mailPage = (_mailPage + direction + MailPageCount) % MailPageCount;
+        DrawMail();
+        _sfxSelect.Play();
+    }
+
+    private void DrawMail()
+    {
+        var messages = Meta.Instance.Messages;
+        _mailTitle.text = MailPageCount > 1 ? $"Почта  {_mailPage + 1}/{MailPageCount}  ›"
+            : messages.Count == 0 ? "Писем пока нет" : "Почта";
+
+        for (var i = 0; i < _mailLabels.Length; i++)
+        {
+            var messageIndex = messages.Count - 1 - _mailPage * _mailLabels.Length - i;
+            var label = _mailLabels[i];
+            label.transform.parent.gameObject.SetActive(messageIndex >= 0);
+            if (messageIndex < 0)
+                continue;
+
+            var index = messages[messageIndex].Index;
+            label.text = index >= 0 && index < _letters.Length
+                ? _letters[index]
+                : "Письмо из другой версии игры.";
+        }
+    }
+
+    private void ResetProgress(bool all)
+    {
+        var meta = Meta.Instance;
+        meta.IsCompleteAdminTutorial |= Stats.Instance.HasAdminTutorialCompletion;
+        Stats.Instance = Stats.GetDefault();
+        Stats.Instance.IsInMenu = true;
+        if (all)
+        {
+            Meta.Instance = Meta.GetDefault();
+            Meta.Instance.Volume = meta.Volume;
+            Meta.Instance.IsCompleteTutorial = meta.IsCompleteTutorial;
+            Meta.Instance.IsCompleteAdminTutorial = meta.IsCompleteAdminTutorial;
+        }
+        else
+        {
+            meta.ResetAnalytics();
+        }
 
         SaveManager.Save();
-        _document.rootVisualElement.Q<Label>("volume-value").text = VolumeText();
+        Show(Page.Home, _mainButtons[0]);
     }
 
-    private static string VolumeText() => $"{Mathf.RoundToInt(Meta.Instance.Volume)}%";
-
-    private void LaunchGame()
+    private void LaunchServer()
     {
         _launching = true;
+        if (_developerServer)
+        {
+            SwitchingLevel.SwitchingNotWorld("Developer Room", new Vector3(0, -8.519996f, 0));
+            return;
+        }
+
         Stats.Instance.IsInMenu = false;
         SaveManager.Save();
         Bootstrap.LoadGame();
-    }
-
-    private void LaunchDeveloperRoom()
-    {
-        _launching = true;
-        SwitchingLevel.SwitchingNotWorld("Developer Room", new Vector3(0, -8.519996f, 0));
-    }
-
-    private void SetCompact(float width)
-    {
-        _layout?.EnableInClassList("menu-compact", width > 0 && width < 780);
-    }
-
-    private void MoveSelection(int direction)
-    {
-        if (_buttons.Count == 1 && _scroll != null && _page is Page.Mail or Page.Quests)
-        {
-            var slider = _scroll.verticalScroller;
-            slider.value += direction * 92f;
-            return;
-        }
-
-        var index = (_buttons.IndexOf(_selected) + direction + _buttons.Count) % _buttons.Count;
-        var next = _buttons[index];
-        if (next != _selected)
-        {
-            _sfxSelect.Play();
-            Select(next);
-            if (_scroll != null && _scroll.Contains(next))
-                _scroll.ScrollTo(next);
-        }
-    }
-
-    private void Select(Button button)
-    {
-        if (_selected != null)
-            _selected.RemoveFromClassList("menu-selected");
-        _selected = button;
-        _selected.AddToClassList("menu-selected");
-        _selected.Focus();
-    }
-
-    private void Activate(Button button)
-    {
-        if (!CanInteract || !_buttons.Contains(button))
-            return;
-
-        _lastActionFrame = Time.frameCount;
-        Select(button);
-        _sfxClick.Play();
-        ((Action)button.userData).Invoke();
-    }
-
-    private Button AddButton(VisualElement parent, string name, string text, Action action, string style = null)
-    {
-        var button = new Button { name = name, text = text, userData = action };
-        button.AddToClassList("menu-button");
-        if (style != null)
-            button.AddToClassList(style);
-        button.clicked += () => Activate(button);
-        button.RegisterCallback<FocusInEvent>(_ =>
-        {
-            if (_buttons.Contains(button) && _selected != button)
-                Select(button);
-        });
-        parent.Add(button);
-        _buttons.Add(button);
-        return button;
-    }
-
-    private static VisualElement Card(VisualElement parent, string title, string text)
-    {
-        var card = Element(parent, "menu-card");
-        Label(card, title, "menu-card-title");
-        if (!string.IsNullOrEmpty(text))
-            Label(card, text, "menu-body");
-        return card;
-    }
-
-    private static VisualElement Element(VisualElement parent, string style)
-    {
-        var element = new VisualElement();
-        element.AddToClassList(style);
-        parent.Add(element);
-        return element;
-    }
-
-    private static Label Label(VisualElement parent, string text, string style)
-    {
-        var label = new Label(text);
-        label.AddToClassList(style);
-        parent.Add(label);
-        return label;
     }
 }

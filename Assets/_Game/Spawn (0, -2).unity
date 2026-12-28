@@ -4902,13 +4902,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1969318119}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89ed5357fae81844d8a388ac9fdd7ffd, type: 3}
+  m_Script: {fileID: 11500000, guid: c9788199fb924780a4c1660f0484d5a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dialogues:
-  - "\u041F\u043E\u0447\u0435\u043C\u0443 \u0442\u044B \u0437\u0434\u0435\u0441\u044C?"
-  _alternativeDialogues: []
-  _isDown: 0
 --- !u!61 &1969318123
 BoxCollider2D:
   m_ObjectHideFlags: 0

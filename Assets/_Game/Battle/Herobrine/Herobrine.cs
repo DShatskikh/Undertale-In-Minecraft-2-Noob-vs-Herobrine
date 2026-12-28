@@ -58,7 +58,7 @@ public class Herobrine : Enemy
             if (Health <= 0)
             {
                 yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                    "<shake>как я мог проиграть нубу?");
+                    "<shake>Как я мог проиграть нубу?");
                 
                 _view.Play("Death");
                 

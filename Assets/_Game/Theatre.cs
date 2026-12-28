@@ -56,23 +56,23 @@ public sealed class Theatre : MonoBehaviour
     {
         MusicManager.Instance.Stop();
 
-        if (Stats.Instance.TheatreGrox != Stats.GroxShowStage.None)
-        {
-            yield return null;
-            Player.Instance.enabled = false;
-            _wisman.SetActive(true);
-            _blackout.SetActive(false);
-            _chicken.position = _chickenPoints[2].position;
-            _chicken.localScale = _chicken.localScale.SetX(1);
-            _chicken.GetComponent<Animator>().Play("Stay");
-            _chair.GetComponent<SpriteRenderer>().color = Color.white;
-            foreach (var mob in _mobs)
-                mob.gameObject.SetActive(true);
-
-            MusicManager.Instance.Play(_theme);
-            yield return AwaitShowChoice();
-            yield break;
-        }
+        // if (Stats.Instance.TheatreGrox != Stats.GroxShowStage.None)
+        // {
+        //     yield return null;
+        //     Player.Instance.enabled = false;
+        //     _wisman.SetActive(true);
+        //     _blackout.SetActive(false);
+        //     _chicken.position = _chickenPoints[2].position;
+        //     _chicken.localScale = _chicken.localScale.SetX(1);
+        //     _chicken.GetComponent<Animator>().Play("Stay");
+        //     _chair.GetComponent<SpriteRenderer>().color = Color.white;
+        //     foreach (var mob in _mobs)
+        //         mob.gameObject.SetActive(true);
+        //
+        //     MusicManager.Instance.Play(_theme);
+        //     yield return AwaitShowChoice();
+        //     yield break;
+        // }
 
         foreach (var mob in _mobs)
         {
@@ -105,10 +105,10 @@ public sealed class Theatre : MonoBehaviour
         yield return DialogueWindow.StartDialogue(new []
         {
             "/w0А?<waitfor=1>*Пришла только Курица?",
-            "/w0Возможно мне не стоило делать такой сложный квест.",
+            "/w0Возможно, мне не стоило делать такой сложный квест.",
             //"/w0C этими сундуками <waitfor=0.5>и золотыми яблоками.",
             //"/w0И одним приглашением для всех <waitfor=0.5>в одном из сундуков.",
-            "/w0Стоп.<waitfor=1.0>*Кажется еще кто-то идёт."
+            "/w0Стоп.<waitfor=1.0>*Кажется, ещё кто-то идёт."
         }, true);
 
         _isChicken = false;
@@ -180,30 +180,6 @@ public sealed class Theatre : MonoBehaviour
 
     private IEnumerator AwaitShowChoice()
     {
-        var stats = Stats.Instance;
-        if (stats.TheatreGrox != Stats.GroxShowStage.Show)
-        {
-            yield return DialogueWindow.StartDialogue(new[]
-            {
-                "/w0Нубик, хочешь выйти на сцену? У меня тут номер с изумрудами и софитами."
-            }, true);
-            yield return SelectWindow.StartSelect("Выйти на дуэль с Гроксом?", "Сразиться", "Смотреть шоу");
-
-            if (!SelectWindow.IsRight)
-            {
-                stats.TheatreGrox = Stats.GroxShowStage.Challenge;
-                StartBattleScreen.Transition("Grox");
-                SaveManager.Save();
-                yield break;
-            }
-
-            if (stats.TheatreGrox == Stats.GroxShowStage.Challenge)
-            {
-                stats.TheatreGrox = Stats.GroxShowStage.Show;
-                SaveManager.Save();
-            }
-        }
-
         yield return AwaitShow();
     }
 
@@ -224,7 +200,7 @@ public sealed class Theatre : MonoBehaviour
             "/w0Ладно!<waitfor=0.5>*Разогрев!",
             "/w0Кто здесь умирал от крипера?",
             "/b0Я умирал.",
-            "/i0Да было такое.",
+            "/i0Да, было такое.",
             "/w0Кто терял вещи в лаве?",
             "/g1Я.",
             "/f0У меня такое было.",
@@ -249,7 +225,7 @@ public sealed class Theatre : MonoBehaviour
             "/w0Ладно, <waitfor=0.5>это мой обычный геймплей.",
             "/w0Но мы же здесь, чтобы смеяться над жестокостью.",
             "/n0Я не смеюсь.*Мне страшно.",
-            "/w0Тогда другия шутка.",
+            "/w0Тогда другая шутка.",
         }, true);
 
         MusicManager.Instance.Play(_theme);
@@ -330,7 +306,7 @@ public sealed class Theatre : MonoBehaviour
         {
             "/b0О боже, это прекрасно!",
             "/j1Я плачу.",
-            "/i0Это лучшее что я слышал в своей жизни.",
+            "/i0Это лучшее, что я слышал в своей жизни.",
         }, true);
         
         yield return new WaitForSeconds(2f);

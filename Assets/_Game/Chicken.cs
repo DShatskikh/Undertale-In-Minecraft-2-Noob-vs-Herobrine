@@ -66,14 +66,14 @@ public sealed class Chicken : Usable
         
         if (_isStroked)
         {
-            yield return DialogueWindow.StartDialogue(new[] { "/n0Наверное хватит на сегодня." }, false);
+            yield return DialogueWindow.StartDialogue(new[] { "/n0Наверное, хватит на сегодня." }, false);
         }
         else
         {
             _stay = 5;
             
             if (!_isNotStroked)
-                yield return DialogueWindow.StartDialogue(new[] { "/n0О курочка!" }, false);
+                yield return DialogueWindow.StartDialogue(new[] { "/n0О, курочка!" }, false);
         
             transform.localScale = new Vector3(Player.Instance.transform.position.x > transform.position.x ? 1 : -1, 1, 1);
             

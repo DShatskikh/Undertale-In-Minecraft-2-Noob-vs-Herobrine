@@ -17,7 +17,7 @@ public sealed class EmptyEnemy : Enemy
 
         _label.StartShowingText();
         _label.ShowText("");
-        _label.ShowText("Но никто не пришел...");
+        _label.ShowText("Но никто не пришёл...");
         _label.StartShowingText();
         
         Heart.Instance.gameObject.SetActive(false);

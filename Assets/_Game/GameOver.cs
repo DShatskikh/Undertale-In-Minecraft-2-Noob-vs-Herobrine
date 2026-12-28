@@ -2,10 +2,13 @@ using System.Collections;
 using Febucci.TextAnimatorForUnity;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using YG;
 
 public sealed class GameOver : MonoBehaviour
 {
+    private static bool _retryCatBattle;
+
     [SerializeField]
     private TypewriterComponent _titleLabel;
     
@@ -25,6 +28,12 @@ public sealed class GameOver : MonoBehaviour
     private SpriteRenderer _blackout;
     
     private bool _isClicked;
+
+    public static void Show(bool retryCatBattle)
+    {
+        _retryCatBattle = retryCatBattle;
+        SceneManager.LoadScene("GameOver", LoadSceneMode.Single);
+    }
     
     private IEnumerator Start()
     {
@@ -74,13 +83,20 @@ public sealed class GameOver : MonoBehaviour
             yield return null;
         }
 
-        if (Stats.Instance.Opening == Stats.OpeningStage.AdminTutorial)
+        if (_retryCatBattle)
         {
-            StartBattleScreen.StartAdminTutorial();
+            _retryCatBattle = false;
+            StartBattleScreen.LoadBattle("Cat");
             yield break;
         }
 
-        if (Stats.Instance.LevelName == "Theatre" && Stats.Instance.TheatreGrox == Stats.GroxShowStage.Challenge)
+        if (Stats.Instance.Opening == Stats.OpeningStage.AdminTutorial)
+        {
+            Bootstrap.LoadGame();
+            yield break;
+        }
+
+        if (Stats.Instance.LevelName == "Theatre")
         {
             Stats.Instance.HP = Stats.Instance.MaxHP;
             SwitchingLevel.SwitchingNotWorld();

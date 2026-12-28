@@ -122,6 +122,7 @@ public sealed class BattleManager : MonoBehaviour
     
     public int StartMaxHP;
     public string[] StartItems;
+    private bool _hasLost;
 
     private void Awake()
     {
@@ -155,13 +156,17 @@ public sealed class BattleManager : MonoBehaviour
 
     private void Update()
     {
+        if (_hasLost)
+            return;
+
         if (IsEnemyTurn && IsAttack)
         {
             Progress += Time.deltaTime * ProgressMultiply;
 
             if (Stats.Instance.HP <= 0)
             {
-                SceneManager.LoadScene("GameOver", LoadSceneMode.Single);
+                LoseBattle();
+                return;
             }
         }
         
@@ -947,7 +952,7 @@ public sealed class BattleManager : MonoBehaviour
         if (item != "Ads")
         {
             message += ((Stats.Instance.HP + Stats.GetItemHP(item) >= Stats.Instance.MaxHP)
-                ? "*Вы восстановили всё ОЗ."
+                ? "*Вы восстановили все ОЗ."
                 : $"*Вы восстановили <Color=\"yellow\">{Stats.GetItemHPText(item)}</Color>ОЗ.");
         }
         else
@@ -955,7 +960,7 @@ public sealed class BattleManager : MonoBehaviour
             Stats.Instance.MaxHP += 2;
             
             message += ((Stats.Instance.HP + Stats.GetItemHP(item) >= Stats.Instance.MaxHP)
-                ? "*По какой-то причине вы восстановили всё ОЗ."
+                ? "*По какой-то причине вы восстановили все ОЗ."
                 : $"*По какой-то причине вы восстановили <Color=\"yellow\">{Stats.GetItemHPText(item)}</Color>ОЗ.");
         }
         
@@ -1465,7 +1470,7 @@ public sealed class BattleManager : MonoBehaviour
             else
             {
                 yield return MainText.AwaitWrite(
-                    "Вы попытались использовать пощаду, но ник не <color=\"yellow\">ЖЕЛТЫЙ</color>.");
+                    "Вы попытались использовать пощаду, но ник не <color=\"yellow\">ЖЁЛТЫЙ</color>.");
             }
         }
         // else
@@ -1663,10 +1668,23 @@ public sealed class BattleManager : MonoBehaviour
         return Enemies[0] == enemy;
     }
 
-    public void RollBackData()
+    public void LoseBattle()
+    {
+        if (_hasLost)
+            return;
+
+        _hasLost = true;
+        RollBackData();
+        GameOver.Show(Enemies.Count > 0 && Enemies[0] is CatEnemy);
+    }
+
+    private void RollBackData()
     {
         Stats.Instance.Items = StartItems;
         Stats.Instance.MaxHP = StartMaxHP;
+
+        if (Enemies.Count == 0)
+            return;
 
         if (Enemies[0].ID == "Hacker")
         {

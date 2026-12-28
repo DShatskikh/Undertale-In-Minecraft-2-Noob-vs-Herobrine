@@ -4787,7 +4787,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _dialogues:
-  - "(\u041D\u0438\u0447\u0433\u043E \u043D\u0435 \u043F\u0440\u043E\u0438\u0437\u043E\u0448\u043B\u043E.)"
+  - "(\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435
+    \u043F\u0440\u043E\u0438\u0437\u043E\u0448\u043B\u043E.)"
   _alternativeDialogues: []
   _isDown: 0
 --- !u!1 &861954468

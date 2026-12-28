@@ -14,7 +14,7 @@ public sealed class GroxSpeedrun : MonoBehaviour
     private void Start()
     {
         var stats = Stats.Instance;
-        if (stats.Data[99] == 0 || stats.ClearedGroxLocations?.Contains(gameObject.scene.name) == true)
+        if (stats.Data[99] == 0)
         {
             gameObject.SetActive(false);
             return;

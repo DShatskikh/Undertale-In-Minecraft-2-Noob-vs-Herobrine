@@ -25,8 +25,10 @@ public sealed class Meta
     public bool IsEndPacifist;
     public bool IsEndEvil;
     public bool IsEndTheatre;
+    public bool HasSeenDeveloperRoomGreeting;
     
     public bool IsBuyDreamMask;
+    public bool IsAdRemovalPurchased;
     public AnalyticsData Analytics;
     
     public List<Message> Messages = new();

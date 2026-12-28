@@ -62,7 +62,8 @@ public abstract class BannedUsable : Usable
 
         yield return DialogueWindow.StartDialogue(new []
         {
-            "Поздравляю! У тебя получилось попасть куда-то.",
+            "Что как ты сюда попал?",
+            "Это нужно исправить.",
             "Я жду тебя за деревом."
         }, false);
         

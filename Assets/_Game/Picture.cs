@@ -36,7 +36,7 @@ public sealed class Picture : Usable
         yield return DialogueWindow.StartDialogue(new []
         {
             "У каждой картины есть секрет.",
-            "Приходи когда выполнишь все достижения.",
+            "Приходи, когда получишь все достижения.",
         }, true);
         
         // Войди в меня

@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public sealed class Heart : MonoBehaviour
 {
@@ -290,9 +289,6 @@ public sealed class Heart : MonoBehaviour
         Stats.Instance.HP -= damage;
 
         if (Stats.Instance.HP <= 0)
-        {
-            BattleManager.Instance.RollBackData();
-            SceneManager.LoadScene("GameOver");
-        }
+            BattleManager.Instance.LoseBattle();
     }
 }

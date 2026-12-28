@@ -53,7 +53,7 @@ public sealed class RedstoneTorch : Usable
         {
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/n0Нужно чтобы загорелось 3 факела."
+                "/n0Нужно, чтобы загорелись 3 факела."
             }, true);
         }
         

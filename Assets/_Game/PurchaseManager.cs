@@ -6,6 +6,11 @@ using YG;
 
 public sealed class PurchaseManager : MonoBehaviour
 {
+    internal const string DreamMaskProductId = "Mask_Dream";
+    internal const string AdRemovalProductId = "remove_ads";
+
+    internal static bool IsAdRemovalPurchased => Meta.Instance.IsAdRemovalPurchased;
+
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
@@ -23,10 +28,14 @@ public sealed class PurchaseManager : MonoBehaviour
 
         switch (obj)
         {
-            case "Dream Mask":
+            case DreamMaskProductId:
                 Meta.Instance.IsBuyDreamMask = true;
                 SaveManager.Save();
                 StartCoroutine(AwaitBuy(obj));
+                break;
+            case AdRemovalProductId:
+                Meta.Instance.IsAdRemovalPurchased = true;
+                SaveManager.Save();
                 break;
             default:
                 break;
@@ -47,14 +56,14 @@ public sealed class PurchaseManager : MonoBehaviour
         yield return DialogueWindow.StartDialogue(new[]
         {
             "Поздравляю с покупкой!",
-            "Ваша покупка ждет вас в первой локации",
+            "Ваша покупка ждёт вас в первой локации.",
         }, false);
             
         yield return DialogueWindow.StartDialogue(new[]
         {
             "Это маска Дрима.*Она начинает спидран.",
             "В этом режиме вам нужно пройти игру на любую концовку.",
-            "После чего ваше время появится в таблице лидеров.",
+            "После этого ваше время появится в таблице лидеров.",
             "(Вы потеряете текущий прогресс.)",
         }, false);
         

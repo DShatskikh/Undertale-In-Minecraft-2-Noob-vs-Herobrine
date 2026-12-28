@@ -153,7 +153,7 @@ public sealed class SaveWindow : MonoBehaviour
 
             if (value > 0)
             {
-                _locationLabel.text = $"Еще {value}";
+                _locationLabel.text = $"Ещё {value}";
                 _locationLabel.color = Color.red;
             }
             else
@@ -708,7 +708,7 @@ public sealed class SaveWindow : MonoBehaviour
 
                 if (i == 0 && Meta.Instance.IsEndEvil)
                 {
-                    _itemButtons[i].GetComponent<TextMeshPro>().text = "Золотой Билет";
+                    _itemButtons[i].GetComponent<TextMeshPro>().text = "6@лEt";
                 }
             }
         }
@@ -836,12 +836,15 @@ public sealed class SaveWindow : MonoBehaviour
         {
             0 => "на спавне",
             1 => "в доме",
-            2 => "в старом спавне",
-            3 => "в крепосте",
+            2 => "на Старом спавне",
+            3 => "в крепости",
         };
 
-        Stats.Instance.Data[3] = _locationIndex;
-        _saveLabel.text = $"Вы установили точку возрождения {location}.";
+        var stats = Stats.Instance;
+        stats.Data[3] = _locationIndex;
+        stats.Position = Player.Instance.transform.position;
+        SaveManager.Save();
+        _saveLabel.text = $"Игра сохранена. Точка возрождения {location}.";
         yield return new WaitForSeconds(0.5f);
         yield return InputManager.Instance.AwaitSubmitDownOrClick();
         Destroy(gameObject);

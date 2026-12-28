@@ -32,7 +32,7 @@ public sealed class MobArena : Enemy
 
         Answers = new List<string>()
         {
-            "Мобы АТК ?? ЗЩ ??.*Собирайте $ и делайте ходы чтобы зарабатывать $.",
+            "Мобы АТК ?? ЗЩ ??.*Собирайте $ и делайте ходы, чтобы зарабатывать $.",
             "Вы попросили денег.*Вы получили 1$."
         };
         
@@ -46,7 +46,7 @@ public sealed class MobArena : Enemy
 
         while (true)
         {
-            BattleManager.Instance.Message = "Вас окружили мобы. (Сбегите чтобы закончить бой.)";
+            BattleManager.Instance.Message = "Вас окружили мобы. (Сбегите, чтобы закончить бой.)";
             
             yield return BattleManager.Instance.AwaitStartTurn();
             var isRun = false;

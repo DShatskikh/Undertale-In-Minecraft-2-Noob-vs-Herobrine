@@ -7,7 +7,7 @@ public sealed class HeroStand : BannedUsable
     private GameObject _companionContainer;
     
     protected override int _id => 19;
-    protected override string _message => "/e0Куда все пропали.";
+    protected override string _message => "/e0Куда все пропали?";
     protected override void Start()
     {
         base.Start();
@@ -37,54 +37,54 @@ public sealed class HeroStand : BannedUsable
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/e0Ну давай-давай нападай.",
-                "/s0Ну давай-давай нападай.",
-                "/e0Ну давай-давай нападай.",
-                "/s0Ну давай-давай нападай.",
-                "/n0Эй я хочу сразится с чудищем!",
+                "/e0Ну давай-давай, нападай.",
+                "/s0Ну давай-давай, нападай.",
+                "/e0Ну давай-давай, нападай.",
+                "/s0Ну давай-давай, нападай.",
+                "/n0Эй, я хочу сразиться с чудищем!",
             }, false);
 
             view.flipX = true;
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/e0Подожди когда мы закончим.",
+                "/e0Подожди, когда мы закончим.",
             }, false);
             
             view.flipX = false;
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/e0Ну давай-давай нападай.",
-                "/s0Ну давай-давай нападай.",
+                "/e0Ну давай-давай, нападай.",
+                "/s0Ну давай-давай, нападай.",
             }, false);
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/n0Эй вы так никогда не начнёте.",
+                "/n0Эй, вы так никогда не начнёте.",
             }, false);
             
             view.flipX = true;
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/e0Ладно давай нападай.",
-                "/n0Может я просто сражусь первым?",
+                "/e0Ладно, давай нападай.",
+                "/n0Может, я просто сражусь первым?",
                 "/e0Нет.",
             }, false);
             
             do
             {
-                yield return SelectWindow.StartSelect("Напасть?", "Напасть", "Ну давай-давай нападай");
+                yield return SelectWindow.StartSelect("Напасть?", "Напасть", "Ну давай-давай, нападай");
 
                 if (SelectWindow.IsRight)
                 {
                     yield return DialogueWindow.StartDialogue(new []
                     {
-                        "/n0Ну давай-давай нападай.",
-                        "/e0Ну давай-давай нападай.",
-                        "/n0Ну давай-давай нападай.",
-                        "/e0Ну давай-давай нападай.",
+                        "/n0Ну давай-давай, нападай.",
+                        "/e0Ну давай-давай, нападай.",
+                        "/n0Ну давай-давай, нападай.",
+                        "/e0Ну давай-давай, нападай.",
                     }, false);
                 }
             } while (SelectWindow.IsRight);

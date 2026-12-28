@@ -1,7 +1,11 @@
-Authorization v1.021
+Authorization v1.024
+EnvirData v1.01
 Fullscreen v1.0
-InterstitialAdv v1.02
-Metrica v1.01
-Payments v1.01
-RewardedAdv v1.001
-Storage v1.02
+InterstitialAdv v1.03
+Leaderboards v1.02
+Localization v1.03
+Metrica v1.03
+OpenURL v1.01
+Payments v1.03
+RewardedAdv v1.02
+Storage v1.04

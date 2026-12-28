@@ -24,7 +24,7 @@ public sealed class SquidBoss : MonoBehaviour
         
         yield return DialogueWindow.StartDialogue(new []
         {
-            "/n0Теперь твоя очередь сквидвард.",
+            "/n0Теперь твоя очередь, Сквидвард.",
             "/s0Нееет!",
             "/s0Я не буду с тобой сражаться.",
             "/n0Почему?",

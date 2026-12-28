@@ -72,7 +72,8 @@ public sealed class SwitchingLevel : MonoBehaviour
         SceneManager.LoadScene(sceneToLoad, LoadSceneMode.Additive);
         blackout.transform.position = new Vector3(Camera.main.transform.position.x, Camera.main.transform.position.y);
         
-        Stats.Instance.LevelName = sceneToLoad;
+        stats.LevelName = sceneToLoad;
+        stats.Position = position;
         Player.Instance.transform.position = position;
         Player.Instance.enabled = true;
         
@@ -106,8 +107,7 @@ public sealed class SwitchingLevel : MonoBehaviour
         // DontDestroyOnLoad(blackout);
         // blackout.color = Color.black;
         // blackout.transform.position = new Vector3(Camera.main.transform.position.x, Camera.main.transform.position.y);
-        SceneManager.LoadScene("Overworld", LoadSceneMode.Single);
-        yield return null;
+        yield return SceneManager.LoadSceneAsync("Overworld", LoadSceneMode.Single);
         
         Player.Instance.transform.position = position;
         SceneManager.LoadScene(sceneToLoad, LoadSceneMode.Additive);

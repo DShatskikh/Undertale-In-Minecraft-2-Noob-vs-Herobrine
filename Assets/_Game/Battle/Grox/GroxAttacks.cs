@@ -22,13 +22,6 @@ public sealed class GroxAttacks : MonoBehaviour
     [SerializeField] private Shell _soundWave;
     [SerializeField] private Shell _spotlight;
 
-    public string GetHint(int wave) => (wave % 3) switch
-    {
-        0 => "Грокс готовит изумрудный дождь.\nИщите проход между изумрудами.",
-        1 => "Грокс прибавляет звук.\nПерепрыгивайте через низкие волны.",
-        _ => "Грокс включает софиты.\nУкройтесь в тёмной полосе."
-    };
-
     public IEnumerator AwaitWave(int round)
     {
         var battle = BattleManager.Instance;

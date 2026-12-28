@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class TrioSpawn : BannedUsable
@@ -7,149 +8,130 @@ public sealed class TrioSpawn : BannedUsable
     private GameObject _fivfiv, _nastya, _sheep;
     
     protected override int _id => 17;
-    protected override string _message => "/i0А потом он говорит дурак ты мы айсберг обплыли.";
+    protected override string _message => "/i0А я ему купи арбуз из-за тебя крах экономики сервера!";
     
     private bool _isSpeak;
     
     protected override void Start()
     {
         base.Start();
-
-        if (Stats.Instance.Data[8] == 1)
-        {
-            StartCoroutine(AwaitUse());
+        if (!gameObject.activeSelf)
             return;
-        }
-        
-        if (Stats.Instance.Data[33] == 2)
-        {
+
+        var data = Stats.Instance.Data;
+        if (data[33] == 2)
             _fivfiv.SetActive(false);
-        }
-        
-        if (Stats.Instance.Data[34] == 2)
-        {
+        if (data[34] == 2)
             _nastya.SetActive(false);
-        }
-        
-        if (Stats.Instance.Data[35] == 2)
-        {
+        if (data[35] == 2)
             _sheep.SetActive(false);
-        }
-        
-        if (Stats.Instance.Data[33] == 2 && Stats.Instance.Data[34] == 2 && Stats.Instance.Data[35] == 2)
+
+        if (data[33] == 2 && data[34] == 2 && data[35] == 2)
         {
             gameObject.SetActive(false);
+            return;
         }
+
+        if (HasPeacefulDialogue(data))
+            StartCoroutine(AwaitUse());
     }
-    
+
+    private static bool HasPeacefulDialogue(int[] data) =>
+        data[8] == 1 && data[33] == 1 && data[34] == 1 && data[35] == 1;
+
     public override IEnumerator AwaitUse()
     {
-        if (Stats.Instance.Data[8] == 1)
+        var data = Stats.Instance.Data;
+        if (HasPeacefulDialogue(data))
         {
             Player.Instance.enabled = false;
             
-            yield return DialogueWindow.StartDialogue(new string[]
+            yield return DialogueWindow.StartDialogue(new[]
             {
-                "/j0Прикольная была битва.",
-                "/n0Ага...",
+                "/j0А я думала, ты пришёл просто выполнить условие Херобрина.",
+                "/n0Сначала так и было.",
+                "/o0В следующий раз подходи просто так.",
+                "/i0А Херобрину передай, что мы сдались.",
+                "/i0Подробности ему знать необязательно.",
             }, false);
             
             Player.Instance.enabled = true;
             
-            Stats.Instance.Data[8] = 0;
-            yield break;    
+            data[8] = 0;
+            yield break;
         }
         
-        if (Stats.Instance.Data[33] == 2 || Stats.Instance.Data[34] == 2 || Stats.Instance.Data[35] == 2)
+        if (data[33] == 2 || data[34] == 2 || data[35] == 2)
         {
-            Player.Instance.enabled = false;
+            var dialogue = new List<string> { "/n0Я перегнул." };
+            if (_fivfiv.activeInHierarchy)
+                dialogue.Add("/i0Я сам полез в этот бой.*Дай мне минуту.");
+            if (_nastya.activeInHierarchy)
+                dialogue.Add("/j0Я думала, мы просто подерёмся.*Мне нужно немного тишины.");
+            if (_sheep.activeInHierarchy)
+                dialogue.Add("/o0Я пока здесь подожду.");
 
-            if (Stats.Instance.Data[33] == 1)
-            {
-                yield return DialogueWindow.StartDialogue(new string[]
-                {
-                    "/n0 Сори.",
-                    "/i0Да ничего это просто игра.",
-                }, false);
-            }
-            else if (Stats.Instance.Data[34] == 1)
-            {
-                yield return DialogueWindow.StartDialogue(new string[]
-                {
-                    "/n0 Сори.",
-                    "/j0Да ничего это просто игра.",
-                }, false);
-            }
-            else if (Stats.Instance.Data[35] == 1)
-            {
-                yield return DialogueWindow.StartDialogue(new string[]
-                {
-                    "/n0 Сори.",
-                    "/o0Да ничего это просто игра.",
-                }, false);
-            }
-            
+            if (dialogue.Count == 1)
+                yield break;
+
+            Player.Instance.enabled = false;
+            yield return DialogueWindow.StartDialogue(dialogue.ToArray(), false);
             Player.Instance.enabled = true;
         }
-        else if (Stats.Instance.Data[33] == 1)
+        else if (data[33] == 1)
         {
             Player.Instance.enabled = false;
             
             EffectHelper.StartDialogueEffect(transform);
-            yield return DialogueWindow.StartDialogue(new string[]
+            yield return DialogueWindow.StartDialogue(new[]
             {
-                "/j0 Нубик!",
-                "/n0Что делаете?",
-                "/j0Да так зависаем.",
+                "/j0Нубик, присоединяйся.*Сегодня просто болтаем.",
+                "/n0Вот это мне нравится.",
             }, false);
             
             Player.Instance.enabled = true;
         }
-        else if (Stats.Instance.Data[33] == 3)
+        else if (data[33] == 3)
         {
-            yield return SelectWindow.StartSelect("Сразится?", "Да", "Нет");
+            Player.Instance.enabled = false;
+            EffectHelper.StartDialogueEffect(transform);
+            yield return DialogueWindow.StartDialogue(new[]
+            {
+                "/j0Готов продолжить?*Мы подождём, если нужно.",
+            }, false);
 
-            if (!SelectWindow.IsRight)
-            {
-                StartBattleScreen.Transition("Nastya", "Fivfiv", "Sheep");
-            }
-            else
-            {
-                Player.Instance.enabled = true;
-            }
+            yield return AwaitBattleChoice("Продолжить бой?");
         }
-        else if (Stats.Instance.Data[6] == 1)
+        else if (data[6] == 1)
         {
             yield return AwaitBan();
         }
-        else if (Stats.Instance.Data[5] == 1)
+        else if (data[5] == 1)
         {
             Player.Instance.enabled = false;
+            EffectHelper.StartDialogueEffect(transform);
 
             if (!_isSpeak)
             {
-                EffectHelper.StartDialogueEffect(transform);
-                yield return DialogueWindow.StartDialogue(new string[]
+                yield return DialogueWindow.StartDialogue(new[]
                 {
-                    "/n0Почему Херобрин вас так не любит?",
-                    "/i0Потому что мы сильные.",
-                    "/j0Мы деремся трое на одного.",
-                    "/n0Отстой.",
+                    "/n0Херобрин сказал, что мне надо вас одолеть.",
+                    "/i0А, он всё ещё злится.*Как-то позвал меня на дуэль.",
+                    "/j0И мы с Овечкой тоже пришли.",
+                    "/n0Так это же трое на одного.",
+                    "/o0Ну да.*Мы своих одних не оставляем.",
                 }, false);
-            }
-            
-            _isSpeak = true;
-            
-            yield return SelectWindow.StartSelect("Сразится?", "Да", "Нет");
-
-            if (!SelectWindow.IsRight)
-            {
-                StartBattleScreen.Transition("Nastya", "Fivfiv", "Sheep");
             }
             else
             {
-                Player.Instance.enabled = true;
+                yield return DialogueWindow.StartDialogue(new[]
+                {
+                    "/i0Передумал?*Мы всё ещё втроём.",
+                }, false);
             }
+
+            _isSpeak = true;
+            yield return AwaitBattleChoice("Выйти против троицы?");
         }
         else
         {
@@ -157,9 +139,18 @@ public sealed class TrioSpawn : BannedUsable
             EffectHelper.StartDialogueEffect(transform);
             yield return DialogueWindow.StartDialogue(new string[] { 
                 "/n0Что делаете?",
-                "/i0Да так зависаем.", 
+                "/i0Да так, зависаем.",
             }, false);
             Player.Instance.enabled = true;
         }
+    }
+
+    private static IEnumerator AwaitBattleChoice(string prompt)
+    {
+        yield return SelectWindow.StartSelect(prompt, "Да", "Нет");
+        if (SelectWindow.IsRight)
+            Player.Instance.enabled = true;
+        else
+            StartBattleScreen.Transition("Nastya", "Fivfiv", "Sheep");
     }
 }

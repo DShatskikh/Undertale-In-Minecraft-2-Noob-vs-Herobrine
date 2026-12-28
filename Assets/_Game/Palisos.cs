@@ -31,7 +31,7 @@ public sealed class Palisos : BannedUsable
             yield return DialogueWindow.StartDialogue(new[]
             {
                 "/p0Я хожу по этому лабиринту уже несколько часов!",
-                "/p0Не обращай внимание.",
+                "/p0Не обращай внимания.",
                 "/p0Я просто очень не хочу на работу.",
             }, false);
             

@@ -38,7 +38,7 @@ public sealed class Lever : Usable
         {
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/n0Ура! Получилось!."
+                "/n0Ура! Получилось!"
             }, true);
 
             Stats.Instance.Data[43] = 1;

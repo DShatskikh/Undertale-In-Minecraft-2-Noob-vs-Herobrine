@@ -39,7 +39,7 @@ public sealed class Nastya : Enemy
                         "F", true);
                     
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(0.64f, 2.71f), 
-                        "Пока Овечка.");
+                        "Пока, Овечка.");
                     
                     _sheep.IsActive = false;
                     _sheep.gameObject.SetActive(false);

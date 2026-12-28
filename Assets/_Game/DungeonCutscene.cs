@@ -24,7 +24,7 @@ public sealed class DungeonCutscene : MonoBehaviour
         yield return DialogueWindow.StartDialogue(new []
         {
             "/n0Херобрин!",
-            "/y0Ахаха.*Ты опоздал нубяра.",
+            "/y0Ахаха.*Ты опоздал, нубяра.",
             "/n0НЕЕЕЕТ!",
             "/y0Я исчезаю.",
         }, true);

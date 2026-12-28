@@ -32,7 +32,7 @@ public sealed class Hacker : Enemy
         Answers = new List<string>()
         {
             "Хакер АТК ??? ЗЩ ???.*Величайший хакер в истории! (по его словам)",
-            "Вы говорите с Хакером.*Кажется он вас не слушает.",
+            "Вы говорите с Хакером.*Кажется, он вас не слушает.",
         };
         
         Relationship = -20;
@@ -66,7 +66,7 @@ public sealed class Hacker : Enemy
                 Heart.Instance.gameObject.SetActive(false);
             
                 yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                    "Они смеялись что я не умею ПВПхаться, но кто смеётся теперь?!");
+                    "Они смеялись, что я не умею ПВПхаться, но кто смеётся теперь?!");
                 
                 Heart.Instance.gameObject.SetActive(true);
                 Heart.Instance.enabled = true;
@@ -80,7 +80,7 @@ public sealed class Hacker : Enemy
                 Heart.Instance.gameObject.SetActive(false);
             
                 yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                    "Я одолел всех кто смеялся надо мной. Кажется я повторяюсь.");
+                    "Я одолел всех, кто смеялся надо мной. Кажется, я повторяюсь.");
                 
                 Heart.Instance.gameObject.SetActive(true);
                 Heart.Instance.enabled = true;
@@ -88,7 +88,7 @@ public sealed class Hacker : Enemy
             }
             else
             {
-                BattleManager.Instance.Message = "Читы зло.";
+                BattleManager.Instance.Message = "Читы — зло.";
                 yield return BattleManager.Instance.AwaitStartTurn();
                 yield return new WaitUntil(() => BattleManager.Instance.IsEnemyTurn);
                 Heart.Instance.gameObject.SetActive(false);
@@ -141,19 +141,19 @@ public sealed class Hacker : Enemy
         yield return new WaitForSeconds(1);
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
-            "<shake>ничего");
+            "<shake>Ничего.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(2.18f, 2.71f), 
             "На сервере запрещены читы.", true);
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
-            "<shake>Не надо дядя");
+            "<shake>Не надо, дядя.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(2.18f, 2.71f), 
-            "Ты будешь наказан пока не научишься себя вести.", true);
+            "Ты будешь наказан, пока не научишься себя вести.", true);
         
         // yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
-        //     "<shake>Не надо дядя");
+        //     "<shake>Не надо, дядя.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(2.18f, 2.71f), 
             "<shake>НЕЕЕЕЕТ!");
@@ -164,7 +164,7 @@ public sealed class Hacker : Enemy
         yield return new WaitForSeconds(1);
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(1.71f, 2.71f), 
-            "Не обращай внимание, считай что ты победил.", true);
+            "Не обращай внимания. Считай, что ты победил.", true);
         
         _flySFX.Play();
         

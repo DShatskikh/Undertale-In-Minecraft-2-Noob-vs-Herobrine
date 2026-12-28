@@ -58,28 +58,28 @@ public class AdminEnemy : Enemy
             "Привет, я Админ.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Я тепнул тебя на PVP арену чтобы показать как драться.");
+            "Я тепнул тебя на PvP-арену, чтобы показать, как драться.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Посмотри на это синее сердечко это ты.");
+            "Посмотри на это синее сердечко. Это ты.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Для начала попробуй взять то яблоко.");
+            "Для начала попробуй взять яблоко.");
         
         _attacks[3].SetActive(true);
         yield return  new WaitUntil(() => IsJumpedPlatform);
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Не плохо.");
+            "Неплохо.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Чтобы завершить ход противника нужно заполнить <color=#0056FF>Прогресс хода</color> на <color=#FFA600>100%</color>.");
+            "Чтобы завершить ход противника, нужно заполнить <color=#0056FF>Прогресс хода</color> на <color=#FFA600>100%</color>.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
             "Это просто.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Стой близко к атаке или жди пока шкала не заполнится сама.");
+            "Стой близко к атаке или жди, пока шкала не заполнится сама.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
             "Попробуй.");
@@ -91,9 +91,6 @@ public class AdminEnemy : Enemy
         yield return new WaitUntil(() => BattleManager.Instance.Progress >= 100);
         _attacks[0].SetActive(false);
         yield return BattleManager.Instance.AwaitSetFrame(new Vector2(2, 1));
-        
-        yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Неплохо.");
         
         // стой средне гигантский топор
         BattleManager.Instance.Progress = 0;
@@ -117,21 +114,21 @@ public class AdminEnemy : Enemy
         if (Stats.Instance.HP > 17)
         {
             yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                "У тебя не плохо получается.");
+                "У тебя хорошо получается.");
         }
         else
         {
             yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                "Над этим тебе еще нужно поработать.");
+                "Над этим тебе ещё нужно поработать.");
         }
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
             "Теперь твой ход.");
         
         yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Помни разговор может решить любой конфликт.");
+            "Помни: разговор может решить любой конфликт.");
         
-        BattleManager.Instance.Message = "Выберите <color=yellow>ДЕЙСТВИЯ</color> чтобы расположить <color=red>Админа</color>.";
+        BattleManager.Instance.Message = "Выберите <color=yellow>ДЕЙСТВИЯ</color>, чтобы расположить <color=red>Админа</color>.";
         
         while (true)
         {
@@ -147,7 +144,7 @@ public class AdminEnemy : Enemy
             if (BattleManager.Instance.SelectScreenIndex == 0)
             {
                 yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                    "Пхахпха я в креативе.");
+                    "Пхахпха, я в креативе.");
             }
             else if (BattleManager.Instance.SelectScreenIndex == 3
                 && BattleManager.Instance.MercyIndex == 0
@@ -157,6 +154,7 @@ public class AdminEnemy : Enemy
                     "Ты готов.");
                 
                 Stats.Instance.Data[70] = 2;
+                Meta.Instance.IsCompleteAdminTutorial = true;
                 if (Stats.Instance.Opening == Stats.OpeningStage.AdminTutorial)
                     Stats.Instance.Opening = Stats.OpeningStage.Spawn;
 
@@ -171,7 +169,7 @@ public class AdminEnemy : Enemy
                 Relationship = 10;
                 Answers[1] = "В этом не было нужды";
                 _nickname.color = Color.yellow;
-                BattleManager.Instance.Message = "Выберите <color=yellow>ПОЩАДА</color> чтобы закончить бой.";
+                BattleManager.Instance.Message = "Выберите <color=yellow>ПОЩАДА</color>, чтобы закончить бой.";
             }
             else
             {
@@ -210,6 +208,6 @@ public class AdminEnemy : Enemy
         Stats.Instance.Data[70] = 2;
         
         return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-            "Куда же ты?.");
+            "Куда же ты?");
     }
 }

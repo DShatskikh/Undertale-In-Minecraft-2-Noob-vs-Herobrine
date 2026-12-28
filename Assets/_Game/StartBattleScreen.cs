@@ -18,14 +18,19 @@ public sealed class StartBattleScreen : MonoBehaviour
     
     public static void StartAdminTutorial()
     {
-        CoroutineRunner.Instance.StartCoroutine(AwaitAdminTutorial());
+        LoadBattle("Admin");
     }
 
-    private static IEnumerator AwaitAdminTutorial()
+    public static void LoadBattle(string enemyName)
+    {
+        CoroutineRunner.Instance.StartCoroutine(AwaitLoadBattle(enemyName));
+    }
+
+    private static IEnumerator AwaitLoadBattle(string enemyName)
     {
         BattleManager.IsStartBlackout = true;
         yield return SceneManager.LoadSceneAsync("Battle", LoadSceneMode.Single);
-        SpawnBattleObjects("Admin");
+        SpawnBattleObjects(enemyName);
     }
 
     public static void Transition(string enemyName, string enemyName2 = null, string enemyName3 = null)

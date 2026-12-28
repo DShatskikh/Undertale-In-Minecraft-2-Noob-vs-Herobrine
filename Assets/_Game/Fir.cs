@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class Fir : BannedUsable
 {
     protected override int _id => 14;
-    protected override string _message => "/f0Наконец-то я нашел укромное местечко.";
+    protected override string _message => "/f0Наконец-то я нашёл укромное местечко.";
 
     private bool _isSpeak;
     
@@ -26,8 +26,8 @@ public sealed class Fir : BannedUsable
                     
                 yield return DialogueWindow.StartDialogue(new string[]
                 {
-                    "/n0Прости мне некогда с тобой говорить.<delay=0.5>*Я спидраню!",
-                    "/f0Но ты ведь сам подошел.",
+                    "/n0Прости, мне некогда с тобой говорить.<waitfor=0.5>*Я спидраню!",
+                    "/f0Но ты ведь сам подошёл.",
                 }, false); 
             }
             else if (Stats.Instance.Data[5] == 0)
@@ -38,8 +38,8 @@ public sealed class Fir : BannedUsable
                     
                     yield return DialogueWindow.StartDialogue(new string[]
                     {
-                        "/f0Наконец-то я нашел укромное местечко.",
-                        "/f0И теперь могу послушать музыку.",
+                        "/f0Наконец-то я нашёл укромное местечко.",
+                        "/f0И теперь могу послушать любимую музыку.",
                     }, false);
 
                     _isSpeak = true;

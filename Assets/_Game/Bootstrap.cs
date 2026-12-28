@@ -17,6 +17,11 @@ public class Bootstrap : MonoBehaviour
 
     private void Start()
     {
+#if UNITY_EDITOR
+        // LoadTestGame();
+        // return;
+#endif
+        
         if (Stats.Instance.IsInMenu)
         {
             SceneManager.LoadScene("Menu", LoadSceneMode.Single);
@@ -29,13 +34,31 @@ public class Bootstrap : MonoBehaviour
     public static void LoadGame()
     {
         var stats = Stats.Instance;
+        var meta = Meta.Instance;
+        var saveChanged = false;
+        if (!meta.IsCompleteAdminTutorial && stats.HasAdminTutorialCompletion)
+        {
+            meta.IsCompleteAdminTutorial = true;
+            saveChanged = true;
+        }
+
         if (!SaveManager.IsSave())
         {
             stats.Data[0] = 1;
-            stats.Opening = Stats.OpeningStage.AdminTutorial;
+            stats.Opening = meta.IsCompleteAdminTutorial ? Stats.OpeningStage.Prologue : Stats.OpeningStage.AdminTutorial;
             stats.LevelName = "Spawn (0, 0)";
             stats.Position = new Vector2(0.4f, -4.26f);
+            saveChanged = true;
         }
+
+        if (stats.Opening == Stats.OpeningStage.AdminTutorial && meta.IsCompleteAdminTutorial)
+        {
+            stats.Opening = Stats.OpeningStage.Prologue;
+            saveChanged = true;
+        }
+
+        if (saveChanged)
+            SaveManager.Save();
 
         if (stats.IsCatOutroPending)
         {
@@ -55,5 +78,15 @@ public class Bootstrap : MonoBehaviour
                 SwitchingLevel.SwitchingNotWorld();
                 break;
         }
+    }
+
+    private void LoadTestGame()
+    {
+        // SceneManager.LoadScene("Battle", LoadSceneMode.Single);
+        
+        Stats.Instance = Stats.GetDefault();
+        Meta.Instance = Meta.GetDefault();
+        SceneManager.LoadScene("Overworld", LoadSceneMode.Single);
+        SceneManager.LoadScene("Developer Room", LoadSceneMode.Additive);
     }
 }

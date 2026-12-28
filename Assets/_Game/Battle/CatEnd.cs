@@ -16,7 +16,8 @@ public sealed class CatEnd : MonoBehaviour
     
     private IEnumerator Start()
     {
-        if (Stats.Instance.Data[36] == 0 || Stats.Instance.Data[99] == 1)
+        var stats = Stats.Instance;
+        if (!stats.IsHerobrineDefeated || stats.Data[99] == 1)
         {
             gameObject.SetActive(false);
             yield break;
@@ -42,21 +43,21 @@ public sealed class CatEnd : MonoBehaviour
         yield return null;
         MusicManager.Instance.Stop();
         
-        if (Stats.Instance.Data[90] == 0)
+        if (stats.Data[90] == 0)
         {
             yield return DialogueWindow.StartDialogue(new []
             {
                 "/n0Наконец-то я восстановил дом.",
-                "/n0Котик где ты был?",
+                "/n0Котик, где ты был?",
                 "/c0Мяу.",
-                "/n0Черт, я же обещал Нотчу прийти.",
+                "/n0Чёрт, я же обещал Нотчу прийти.",
             }, false);
         }
         else
         {
             yield return DialogueWindow.StartDialogue(new []
             {
-                "/n0Котик у тебя получилось!",
+                "/n0Котик, у тебя получилось!",
                 "/c0Мяу.",
                 "/n0Ладно, пора идти к Нотчу.",
             }, false); 

@@ -51,12 +51,27 @@ MonoBehaviour:
   Actions: []
   Answers: []
   IsActive: 1
-  Health: 42
-  MaxHealth: 42
+  Health: 20
+  MaxHealth: 20
   Relationship: -99
   _attacks: {fileID: 7834402718761901001}
   _view: {fileID: 8414222088935615265}
   _nickname: {fileID: 2966293730097256528}
+--- !u!114 &7834402718761901001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 714762413846364022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab3c4dbb94547c2b43ad7f526dac021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _emerald: {fileID: 3559629650718879832, guid: ad5bd299fe8b43d7a75270adef08bedd, type: 3}
+  _soundWave: {fileID: 3559629650718879832, guid: d84a9b5b92464f9c87a79ca688a11332, type: 3}
+  _spotlight: {fileID: 3559629650718879832, guid: be983d8282de4a08b5caf3d07fb1229e, type: 3}
 --- !u!1 &1566425784083938967
 GameObject:
   m_ObjectHideFlags: 0
@@ -247,7 +262,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0413\u0440\u043E\u043A\u0441"
+  m_text: Grox
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0bdf22b4d6073d845bdbe9ba5fac1f21, type: 2}
   m_sharedMaterial: {fileID: 586725439041705752, guid: 0bdf22b4d6073d845bdbe9ba5fac1f21, type: 2}
@@ -321,18 +336,3 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 5420839138150530779}
   m_maskType: 0
---- !u!114 &7834402718761901001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 714762413846364022}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4ab3c4dbb94547c2b43ad7f526dac021, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  _emerald: {fileID: 3559629650718879832, guid: ad5bd299fe8b43d7a75270adef08bedd, type: 3}
-  _soundWave: {fileID: 3559629650718879832, guid: d84a9b5b92464f9c87a79ca688a11332, type: 3}
-  _spotlight: {fileID: 3559629650718879832, guid: be983d8282de4a08b5caf3d07fb1229e, type: 3}

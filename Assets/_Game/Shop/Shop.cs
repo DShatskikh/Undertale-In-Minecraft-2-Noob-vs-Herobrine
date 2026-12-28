@@ -6,10 +6,21 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using YG;
+using YG.Utils.Pay;
 
 public sealed class Shop : MonoBehaviour
 {
+    private enum BuyItem
+    {
+        Potion,
+        GoldApple,
+        DreamMask,
+        AdRemoval,
+        Exit
+    }
+
     [SerializeField]
     private AudioSource _selectSFX;
 
@@ -70,6 +81,10 @@ public sealed class Shop : MonoBehaviour
     private bool _isBuy;
     private bool _isNotEnoughMoney;
     private int _previousIndex;
+    private TextMeshPro _dreamMaskPriceLabel;
+    private ImageLoadYG _dreamMaskCurrency;
+    private TextMeshPro _adRemovalPriceLabel;
+    private ImageLoadYG _adRemovalCurrency;
 
     public bool IsMain;
     public int MainIndex;
@@ -81,6 +96,14 @@ public sealed class Shop : MonoBehaviour
     public int SpeakIndex;
     public string MessageText;
 
+    private BuyItem SelectedItem => (BuyItem)BuyIndex;
+    private static string DreamMaskPrice => FormatPortalPrice(YG2.PurchaseByID(PurchaseManager.DreamMaskProductId));
+    private static string AdRemovalPrice => FormatPortalPrice(YG2.PurchaseByID(PurchaseManager.AdRemovalProductId));
+    private static bool CanBuyDreamMask => !Meta.Instance.IsBuyDreamMask && !YG2.isPauseGame
+        && !string.IsNullOrEmpty(DreamMaskPrice);
+    private static bool CanBuyAdRemoval => !PurchaseManager.IsAdRemovalPurchased && !YG2.isPauseGame
+        && !string.IsNullOrEmpty(AdRemovalPrice);
+
     private void Start()
     {
         Heart.Instance.enabled = false;
@@ -89,8 +112,16 @@ public sealed class Shop : MonoBehaviour
 
         if (Stats.Instance.Data[9] == 1)
         {
-            _buyButtons[2].GetComponent<TextMeshPro>().text = "...-";
+            _buyButtons[(int)BuyItem.GoldApple].GetComponent<TextMeshPro>().text = "...-";
         }
+
+        _dreamMaskPriceLabel = _buyButtons[(int)BuyItem.DreamMask].GetComponent<TextMeshPro>();
+        _adRemovalPriceLabel = _buyButtons[(int)BuyItem.AdRemoval].GetComponent<TextMeshPro>();
+        _dreamMaskCurrency = CreateCurrencyIcon(_dreamMaskPriceLabel);
+        _adRemovalCurrency = CreateCurrencyIcon(_adRemovalPriceLabel);
+        UpdatePortalPrices();
+        YG2.onGetPayments += UpdatePortalPrices;
+        YG2.onPurchaseSuccess += OnPurchaseSuccess;
         
         if (Meta.Instance.IsEndTheatre && !Meta.Instance.IsBuyDreamMask)
         {
@@ -103,31 +134,24 @@ public sealed class Shop : MonoBehaviour
         _mainButtons[2].Click += () => SelectScreen(2);
         _mainButtons[3].Click += () => CoroutineRunner.Instance.StartCoroutine(AwaitExit());
 
-        _buyButtons[0].Click += () =>
+        for (var i = 0; i < _buyButtons.Length; i++)
         {
-            BuyIndex = 0;
-            SelectScreen(4);
-        };
+            var itemIndex = i;
+            _buyButtons[i].Click += () =>
+            {
+                if (!IsBuy)
+                    return;
 
-        _buyButtons[1].Click += () =>
-        {
-            BuyIndex = 1;
-            SelectScreen(4);
-        };
+                if (itemIndex == (int)BuyItem.Exit)
+                {
+                    SelectScreen(0);
+                    return;
+                }
 
-        _buyButtons[2].Click += () =>
-        {
-            BuyIndex = 2;
-            SelectScreen(4);
-        };
-
-        _buyButtons[3].Click += () =>
-        {
-            BuyIndex = 3;
-            SelectScreen(4);
-        };
-
-        _buyButtons[4].Click += () => SelectScreen(0);
+                BuyIndex = itemIndex;
+                SelectScreen(4);
+            };
+        }
 
         _buyConfirmButtons[0].Click += () => BuyConfirm(0);
         _buyConfirmButtons[1].Click += () => BuyConfirm(1);
@@ -137,6 +161,81 @@ public sealed class Shop : MonoBehaviour
         _speakButtons[2].Click += () => StartCoroutine(AwaitSpeak(2));
         _speakButtons[3].Click += () => StartCoroutine(AwaitSpeak(3));
         _speakButtons[4].Click += () => SelectScreen(0);
+    }
+
+    private void OnDestroy()
+    {
+        YG2.onGetPayments -= UpdatePortalPrices;
+        YG2.onPurchaseSuccess -= OnPurchaseSuccess;
+    }
+
+    private void OnPurchaseSuccess(string id)
+    {
+        if (id == PurchaseManager.AdRemovalProductId || id == PurchaseManager.DreamMaskProductId)
+            UpdatePortalPrices();
+    }
+
+    private void UpdatePortalPrices()
+    {
+        UpdatePortalPrice(_dreamMaskPriceLabel, _dreamMaskCurrency,
+            PurchaseManager.DreamMaskProductId, Meta.Instance.IsBuyDreamMask);
+        UpdatePortalPrice(_adRemovalPriceLabel, _adRemovalCurrency,
+            PurchaseManager.AdRemovalProductId, PurchaseManager.IsAdRemovalPurchased);
+
+        if (IsBuyConfirm && (SelectedItem is BuyItem.DreamMask or BuyItem.AdRemoval))
+            UpdateBuyConfirmPrice();
+    }
+
+    private static void UpdatePortalPrice(TextMeshPro label, ImageLoadYG currency, string id, bool purchased)
+    {
+        var product = YG2.PurchaseByID(id);
+        var price = FormatPortalPrice(product);
+        var available = !purchased && !string.IsNullOrEmpty(price);
+        label.text = available ? $"{price}-" : "...-";
+
+        var iconUrl = product?.currencyImageURL;
+        var showIcon = available && !string.IsNullOrEmpty(iconUrl);
+        currency.rawImage.gameObject.SetActive(showIcon);
+        if (showIcon && currency.urlImage != iconUrl)
+        {
+            currency.urlImage = iconUrl;
+            currency.Load();
+        }
+    }
+
+    private static string FormatPortalPrice(Purchase product)
+    {
+        if (string.Equals(product?.priceCurrencyCode, "YAN", StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(product.priceValue))
+        {
+            return $"{product.priceValue.Trim()}Ян";
+        }
+
+        return product?.price?.Trim();
+    }
+
+    private ImageLoadYG CreateCurrencyIcon(TextMeshPro label)
+    {
+        var title = label.transform.GetChild(0).GetComponent<TextMeshPro>();
+        var titleWidth = Mathf.Min(title.GetPreferredValues(title.text).x, title.rectTransform.rect.width);
+        var iconCanvas = new GameObject("Currency", typeof(RectTransform), typeof(Canvas));
+        iconCanvas.transform.SetParent(title.transform, false);
+        iconCanvas.transform.localPosition = new Vector3(title.rectTransform.rect.xMin + titleWidth + 0.21f, 0f, 0f);
+        iconCanvas.transform.localScale = Vector3.one * 0.34f;
+        var canvas = iconCanvas.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        var labelRenderer = label.GetComponent<MeshRenderer>();
+        canvas.sortingLayerID = labelRenderer.sortingLayerID;
+        canvas.sortingOrder = labelRenderer.sortingOrder + 1;
+
+        var icon = new GameObject("Icon", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+        icon.transform.SetParent(canvas.transform, false);
+        icon.rectTransform.sizeDelta = Vector2.one;
+        icon.raycastTarget = false;
+        icon.enabled = false;
+        var currency = gameObject.AddComponent<ImageLoadYG>();
+        currency.rawImage = icon;
+        return currency;
     }
 
     private void Update()
@@ -194,24 +293,27 @@ public sealed class Shop : MonoBehaviour
         }
         else if (IsBuy)
         {
-            _infoItemLabel.text = BuyIndex switch
+            _infoItemLabel.text = SelectedItem switch
             {
-                0 => $"+{Stats.GetItemHPText("Steak")}ОЗ",
-                1 => $"+{Stats.GetItemHPText("Potion")}ОЗ",
-                2 => (Stats.Instance.Data[9] == 1) ? "Нет в наличии." : "+20 ОЗ и +4 МАКС ОЗ",
-                3 => Meta.Instance.IsEndEvil ? $"+Спидраны\n+Новый контент." : "Нет в наличии.",
-                4 => $"",
+                BuyItem.Potion => $"+{Stats.GetItemHPText("Potion")}ОЗ",
+                BuyItem.GoldApple => Stats.Instance.Data[9] == 1 ? "Нет в наличии." : "+20 ОЗ и +4 МАКС ОЗ",
+                BuyItem.DreamMask when !CanBuyDreamMask || !Meta.Instance.IsEndEvil => "Нет в наличии.",
+                BuyItem.DreamMask => "+Спидраны\n+Новый контент.",
+                BuyItem.AdRemoval when PurchaseManager.IsAdRemovalPurchased => "Реклама отключена.",
+                BuyItem.AdRemoval when string.IsNullOrEmpty(AdRemovalPrice) => "Нет в наличии.",
+                BuyItem.AdRemoval => "Отключает обычную рекламу в игре.",
+                _ => string.Empty,
             };
             
             if (InputManager.Instance.IsSubmitDown)
             {
-                if (BuyIndex == 4)
+                if (SelectedItem == BuyItem.Exit)
                 {
                     SelectScreen(0);
                 }
                 else
                 {
-                    if (BuyIndex == 3 && !Meta.Instance.IsEndEvil)
+                    if (SelectedItem == BuyItem.DreamMask && !Meta.Instance.IsEndEvil)
                         return;
                     
                     SelectScreen(4);  
@@ -227,8 +329,8 @@ public sealed class Shop : MonoBehaviour
                 {
                     BuyIndex++;
                     
-                    if (BuyIndex > 4)
-                        BuyIndex = 4;
+                    if (BuyIndex > (int)BuyItem.Exit)
+                        BuyIndex = (int)BuyItem.Exit;
                     else
                         _squeakSFX.Play();
                 }
@@ -344,9 +446,9 @@ public sealed class Shop : MonoBehaviour
     {
         var price = id switch
         {
-            "Steak" => 5,
             "Potion" => 9,
             "GoldApple" => 22,
+            _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
         };
 
         if (Stats.Instance.GetItemsCount() < Stats.Instance.Items.Length)
@@ -377,33 +479,28 @@ public sealed class Shop : MonoBehaviour
         
         if (BuyConfirmIndex == 0)
         {
-            if (BuyIndex == 0)
+            switch (SelectedItem)
             {
-                TryBuy("Steak");
+                case BuyItem.Potion:
+                    TryBuy("Potion");
+                    break;
+                case BuyItem.GoldApple when Stats.Instance.Data[9] == 0:
+                    if (TryBuy("GoldApple"))
+                    {
+                        _buyButtons[(int)BuyItem.GoldApple].GetComponent<TextMeshPro>().text = "...-";
+                        Stats.Instance.Data[9] = 1;
+                    }
+                    break;
+                case BuyItem.DreamMask when CanBuyDreamMask:
+                    YG2.BuyPayments(PurchaseManager.DreamMaskProductId);
+                    break;
+                case BuyItem.AdRemoval when CanBuyAdRemoval:
+                    YG2.BuyPayments(PurchaseManager.AdRemovalProductId);
+                    break;
             }
-            else if (BuyIndex == 1)
-            {
-                TryBuy("Potion");
-            }
-            else if (BuyIndex == 2)
-            {
-                if (TryBuy("GoldApple"))
-                {
-                    _buyButtons[2].GetComponent<TextMeshPro>().text = "...-";
-                    Stats.Instance.Data[9] = 1;
-                }
-            }
-            else if (BuyIndex == 3 && !Meta.Instance.IsBuyDreamMask)
-            {
-                YG2.BuyPayments("Dream Mask");
-            }
-                    
-            SelectScreen(1);
         }
-        else
-        {
-            SelectScreen(1);
-        }
+
+        SelectScreen(1);
     }
 
     private void SellSelect()
@@ -427,11 +524,11 @@ public sealed class Shop : MonoBehaviour
         
         if (SpeakIndex == 0)
         {
-            MessageText = "Бизнесмен, предпрениматель, филантроп.*Это всё я."; // Я просто обычный продавец на спавне
+            MessageText = "Бизнесмен, предприниматель, филантроп.*Это всё я."; // Я просто обычный продавец на спавне
             SelectScreen(3);
             yield return AwaitMessage();
             
-            MessageText = "А еще самый скромный игрок сервера.";
+            MessageText = "А ещё самый скромный игрок сервера.";
             SelectScreen(3);
             yield return AwaitMessage();
         }
@@ -447,11 +544,11 @@ public sealed class Shop : MonoBehaviour
         }
         else if (SpeakIndex == 2)
         {
-            MessageText = "Говорят что она открывает новый контент и даёт доступ к спидранам.";
+            MessageText = "Говорят, что она открывает новый контент и даёт доступ к спидранам.";
             SelectScreen(3);
             yield return AwaitMessage();
             
-            MessageText = "Но каждый сам должен решить готов ли он заплатить такую цену.";
+            MessageText = "Но каждый сам должен решить, готов ли он заплатить такую цену.";
             SelectScreen(3);
             yield return AwaitMessage();
         }
@@ -463,21 +560,21 @@ public sealed class Shop : MonoBehaviour
                 SelectScreen(3);
                 yield return AwaitMessage();
                 
-                MessageText = "Раньше на старом спавне <color=red>Админ</color> тестировал новые ивенты, предметы и мобов.*Наверное так там оказался тот сильный моб и <color=red>админский предмет</color>.";
+                MessageText = "Раньше на старом спавне <color=red>Админ</color> тестировал новые ивенты, предметы и мобов.*Наверное, так там оказались тот сильный моб и <color=red>админский предмет</color>.";
                 SelectScreen(3);
                 yield return AwaitMessage();
             }
             else
             {
-                MessageText = "На Старом спавне есть очень <color=yellow>дорогой</color> админский предмет который <color=red>Админ</color> там случайно оставил.";
+                MessageText = "На Старом спавне есть очень <color=yellow>дорогой</color> админский предмет, который <color=red>Админ</color> там случайно оставил.";
                 SelectScreen(3);
                 yield return AwaitMessage();
             
-                MessageText = "Многие игроки пытались его забрать.*Но он охраняется очень сильным мобом.*Поэтому он всё еще там.";
+                MessageText = "Многие игроки пытались его забрать.*Но он охраняется очень сильным мобом.*Поэтому он всё ещё там.";
                 SelectScreen(3);
                 yield return AwaitMessage();
             
-                MessageText = "Но кто знает может у тебя получится.*Удачи.";
+                MessageText = "Но кто знает, может, у тебя получится.*Удачи.";
                 SelectScreen(3);
                 yield return AwaitMessage();
 
@@ -504,9 +601,11 @@ public sealed class Shop : MonoBehaviour
      */
     public void SelectScreen(int index)
     {
-        if (index == 4 && BuyIndex == 2 && Stats.Instance.Data[9] == 1)
+        if (index == 4 && ((SelectedItem == BuyItem.GoldApple && Stats.Instance.Data[9] == 1)
+            || (SelectedItem == BuyItem.DreamMask && !CanBuyDreamMask)
+            || (SelectedItem == BuyItem.AdRemoval && !CanBuyAdRemoval)))
         {
-            return;          
+            return;
         }
         
         if (index != 0)
@@ -564,9 +663,10 @@ public sealed class Shop : MonoBehaviour
             }
             else if (_isNotEnoughMoney)
             {
-                message = "Тебе нужно еще поднакопить $.";
+                message = "Тебе нужно ещё поднакопить $.";
             }
-            else if (Stats.Instance.GetItemsCount() >= Stats.Instance.Items.Length)
+            else if ((SelectedItem is BuyItem.Potion or BuyItem.GoldApple)
+                && Stats.Instance.GetItemsCount() >= Stats.Instance.Items.Length)
             {
                 message = "Нету места.";
             }
@@ -583,7 +683,7 @@ public sealed class Shop : MonoBehaviour
             _speak.SetActive(true);
             _selectSFX.Play();
             
-            _speakMessageLabel.ShowText("О чем ты хочешь поговорить?");
+            _speakMessageLabel.ShowText("О чём ты хочешь поговорить?");
             _speakMessageLabel.StartShowingText();
         }
         else if (index == 3)
@@ -598,19 +698,23 @@ public sealed class Shop : MonoBehaviour
             _buyMessageLabel.gameObject.SetActive(false);
             _buyConfirm.SetActive(true);
             _selectSFX.Play();
-
-            var price = BuyIndex switch
-            {
-                0 => "5$",
-                1 => "9$",
-                2 => "22$",
-                3 => "200Ян",
-            };
-            
-            _priceLabel.text = $"Купить за {price}?";
+            UpdateBuyConfirmPrice();
         }
         
         _previousIndex = index;
+    }
+
+    private void UpdateBuyConfirmPrice()
+    {
+        var price = SelectedItem switch
+        {
+            BuyItem.Potion => "9$",
+            BuyItem.GoldApple => "22$",
+            BuyItem.DreamMask => DreamMaskPrice,
+            BuyItem.AdRemoval => AdRemovalPrice,
+            _ => string.Empty,
+        };
+        _priceLabel.text = string.IsNullOrEmpty(price) ? "Нет в наличии." : $"Купить за {price}?";
     }
     
     private IEnumerator AwaitExit()

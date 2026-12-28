@@ -82,7 +82,7 @@ public sealed class DungeonCutscene2 : MonoBehaviour
         yield return DialogueWindow.StartDialogue(new []
         {
             "/b0.<waitfor=1.0>.<waitfor=1.0>.",
-            "/b0Ну я пошел.",
+            "/b0Ну, я пошёл.",
         }, true);
         
         _bisnesman.flipX = true;
@@ -102,10 +102,10 @@ public sealed class DungeonCutscene2 : MonoBehaviour
         yield return DialogueWindow.StartDialogue(new []
         {
             "/a0Что вы тут делаете?",
-            "/b0<shake>ничего.",
+            "/b0<shake>Ничего.",
             "/a0Тут нельзя находиться.",
-            "/a0Назови хоть одну причину тебя не банить?",
-            "/b0Это всё Нубик, у него <color=red>Палка Админа</color>.",
+            "/a0Назови хоть одну причину тебя не банить.",
+            "/b0Это всё Нубик. У него <color=red>Палка Админа</color>.",
             "/n0Эй!",
             "/a0Хорошо, я не буду тебя банить.",
             "/a0Всего лишь заберу все твои деньги и магазин.",

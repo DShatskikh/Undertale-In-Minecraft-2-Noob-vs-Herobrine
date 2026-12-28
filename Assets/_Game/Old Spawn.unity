@@ -3326,8 +3326,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7301884111941711528, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: '_dialogues.Array.data[0]'
-      value: "(\u0422\u0443\u0442 \u043D\u0435\u043B\u044C\u0437\u044F \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F,
-        \u0441\u0440\u0430\u0437\u0443 \u0411\u0410\u041D! )"
+      value: "(\u0422\u0443\u0442 \u043D\u0435\u043B\u044C\u0437\u044F
+        \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u044C\u0441\u044F. \u0421\u0440\u0430\u0437\u0443
+        \u0411\u0410\u041D!)"
       objectReference: {fileID: 0}
     - target: {fileID: 7301884111941711528, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: '_dialogues.Array.data[1]'
@@ -3335,7 +3336,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7301884111941711528, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: '_dialogues.Array.data[2]'
-      value: "/n0\u0427\u0435\u0440\u0442, \u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B."
+      value: "/n0\u0427\u0451\u0440\u0442, \u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B."
       objectReference: {fileID: 0}
     - target: {fileID: 8589058951809838492, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: m_LocalPosition.x
@@ -24196,11 +24197,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7301884111941711528, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: '_dialogues.Array.data[1]'
-      value: "/n0\u0427\u0435\u0440\u0442, \u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B."
+      value: "/n0\u0427\u0451\u0440\u0442, \u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B."
       objectReference: {fileID: 0}
     - target: {fileID: 7301884111941711528, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: '_dialogues.Array.data[2]'
-      value: "/n0\u0427\u0435\u0440\u0442, \u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B."
+      value: "/n0\u0427\u0451\u0440\u0442, \u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B."
       objectReference: {fileID: 0}
     - target: {fileID: 8589058951809838492, guid: 3b529fe079cb30844b7641a6d002b086, type: 3}
       propertyPath: m_LocalPosition.x
@@ -25859,7 +25860,7 @@ MonoBehaviour:
     \u0438\u0437 \u043F\u0435\u0441\u043A\u0430 \u0438 \u043F\u0430\u0443\u0442\u0438\u043D\u044B.)"
   - "(\u041E\u0442 \u043D\u0435\u0433\u043E \u0438\u0441\u0445\u043E\u0434\u0438\u0442
     \u0437\u043B\u043E\u0432\u0435\u0449\u0430\u044F \u0430\u0443\u0440\u0430.)"
-  - "(\u041C\u043E\u0436\u0435\u0442 \u0445\u043E\u0440\u043E\u0448\u043E \u0447\u0442\u043E
+  - "(\u041C\u043E\u0436\u0435\u0442, \u0445\u043E\u0440\u043E\u0448\u043E, \u0447\u0442\u043E
     \u043E\u043D \u043D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442?)"
   _alternativeDialogues: []
   _isDown: 0

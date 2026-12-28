@@ -60,8 +60,6 @@ public sealed class VolumeSlider : MonoBehaviour
         SetVolume(Meta.Instance.Volume);
         _slider.SetValueWithoutNotify(Meta.Instance.Volume);
         DrawValue(Meta.Instance.Volume);
-        var isMenu = SceneManager.GetActiveScene().name == "Menu";
-        _document.rootVisualElement.style.display = isMenu ? DisplayStyle.None : DisplayStyle.Flex;
     }
 
     private void DrawValue(float value)

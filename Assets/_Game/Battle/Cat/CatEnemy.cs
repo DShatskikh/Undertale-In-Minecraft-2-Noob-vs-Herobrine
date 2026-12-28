@@ -7,10 +7,10 @@ public sealed class CatEnemy : Enemy
 {
     private static readonly string[] PetReactions =
     {
-        "Вы гладите Котика.*Он перестаёт щуриться.",
-        "Вы чешете Котика за ухом.*Он тихо мурчит.",
-        "Котик подставляет второе ухо.",
-        "Котик громко мурчит и убирает когти."
+        "Вы гладите Котика.*Ему это понравилось.",
+        "Вы гладите Котика.*Он слегка мурчит.",
+        "Вы гладите Котика.*Он мурчит.",
+        "Вы гладите Котика.*Он больше не хочет драться."
     };
 
     private static readonly Vector2 DialoguePosition = new(4.8f, 1.49f);
@@ -38,8 +38,8 @@ public sealed class CatEnemy : Enemy
         {
             battle.Message = Relationship > 0
                 ? "Котик готов закончить бой.\nВыберите «Пощада»."
-                : $"Выберите «Гладить» в меню действий.\nДоверие Котика {petCount}/{PetReactions.Length}.";
-            Answers[1] = petCount < PetReactions.Length ? PetReactions[petCount] : "Котик уже мурчит.";
+                : "Эта битва будет легендарной!";
+            Answers[1] = petCount < PetReactions.Length ? PetReactions[petCount] : PetReactions[^1];
 
             yield return battle.AwaitStartTurn();
             yield return new WaitUntil(() => battle.IsEnemyTurn);
@@ -73,7 +73,7 @@ public sealed class CatEnemy : Enemy
     private IEnumerator AwaitWin()
     {
         yield return EnemyMessageBox.AwaitWriting(DialoguePosition, "Ты победил!");
-        yield return EnemyMessageBox.AwaitWriting(DialoguePosition, "Отдыхай. Дальше я пройду игру за тебя.");
+        yield return EnemyMessageBox.AwaitWriting(DialoguePosition, "Я пройду игру за тебя.");
 
         var stats = Stats.Instance;
         stats.Data[90] = 1;

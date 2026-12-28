@@ -17,6 +17,11 @@ public class ExitMenu : MonoBehaviour
         
         button.clicked += () =>
         {
+            var player = Player.Instance;
+            if (player && player.isActiveAndEnabled && !Stats.Instance.IsInMenu)
+                Stats.Instance.Position = player.transform.position;
+
+            Stats.Instance.Data[99] = 0;
             SceneManager.LoadScene("Menu");
         };       
     }

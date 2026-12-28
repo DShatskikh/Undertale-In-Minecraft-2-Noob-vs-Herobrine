@@ -111,7 +111,9 @@ public sealed class Cafe : MonoBehaviour
             {
                 yield return DialogueWindow.StartDialogue(new []
                 {
-                    "/n0Я вспомнил, у меня же есть..."
+                    "/n0Я вспомнил, сегодня же представление из того билета.",
+                    "/n0Билет на все места?",
+                    "/n0Я должен всех позвать!",
                 }, true);
             
                 CoroutineRunner.Instance.StartCoroutine(

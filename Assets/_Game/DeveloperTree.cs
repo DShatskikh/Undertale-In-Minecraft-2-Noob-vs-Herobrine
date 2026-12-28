@@ -31,7 +31,7 @@ public sealed class DeveloperTree : Usable
                     yield return DialogueWindow.StartDialogue(new []
                     {
                         "Хорошо.",
-                        "Пожалуй тут и правда нечего делать.",
+                        "Пожалуй, тут и правда нечего делать.",
                         "Тебе пора."
                     }, false);
 
@@ -58,31 +58,32 @@ public sealed class DeveloperTree : Usable
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "У тебя есть что-то для меня?",
-                "Хорошо.",
+                "Сейчас я верну тебя назад.",
+                "Стоп.",
+                "Откуда это у тебя?",
             }, false);
 
             _drop.Play();
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "(Вы потеряли <Color=\"yellow\">Странный билет</Color>.)",
+                "(Вы потеряли <Color=\"yellow\">6@лEt</Color>.)",
                 "Хм...",
-                "Наверное это ошибка.",
-                "Тут написанна какая-то бесмыслица.",
-                "Секундочку.",
+                "Наверное, это ошибка.",
+                "Это тестовый предмет.",
+                "Сейчас.",
                 "...",
-                "Вот.*Я его починил.*Держи.",
+                "Вот.*Ты должен был получить его вместо <Color=\"yellow\">\"6@лE\"t</Color>.",
             }, false);
             
             _give.Play();
             
             yield return DialogueWindow.StartDialogue(new []
             {
-                "(Вы получили <Color=\"yellow\">Правильный билет</Color>.)",
-                "Пройди игру еще раз и увидишь <Color=\"yellow\">Истинную концовку</Color>.",
-                "Теперь история в твоих руках.",
-                "Если захочешь завершить игру просто поговори со мной снова.",
+                "(Вы получили <Color=\"yellow\">Билет</Color>.)",
+                "Теперь в следующем прохождении ты увидишь <Color=\"yellow\">Истинную концовку</Color>.",
+                "История в твоих руках.",
+                "Если захочешь завершить игру, просто поговори со мной снова.",
             }, false);
 
             Stats.Instance.Data[55] = 1;

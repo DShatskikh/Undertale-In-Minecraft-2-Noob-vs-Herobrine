@@ -34,7 +34,7 @@ public sealed class Fivfiv : Enemy
         Answers = new List<string>()
         {
             "Фивфив АТК 5 ЗЩ 5.*Прислушивается к мнению своих подруг.",
-            "У вас ничего не получилось.*Подружитесь с Настей и Овечкой чтобы пощадить Фывфыва.",
+            "У вас ничего не получилось.*Подружитесь с Настей и Овечкой, чтобы пощадить Фивфива.",
         };
         
         Relationship = -99;
@@ -65,7 +65,7 @@ public sealed class Fivfiv : Enemy
                 }
                 else
                 {
-                    BattleManager.Instance.Message = "Фывфыв вас щадит.";
+                    BattleManager.Instance.Message = "Фивфив вас щадит.";
                 }
             }
             else if (_nastya.Relationship > 0 && _sheep.Relationship > 0)
@@ -92,7 +92,7 @@ public sealed class Fivfiv : Enemy
             }
             else if (_nastya.Relationship > 0 && _sheep.Relationship > 0)
             {
-                Answers[1] = "Фывфыв теперь ваш друг.";
+                Answers[1] = "Фивфив теперь ваш друг.";
             }
             
             yield return BattleManager.Instance.AwaitStartTurn();
@@ -216,17 +216,17 @@ public sealed class Fivfiv : Enemy
                 else if (_sheep.Relationship > 0)
                 {
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(0.64f, 2.71f), 
-                        "Постойте я не могу сражаться с Нубиком.");
+                        "Постойте, я не могу сражаться с Нубиком.");
                 
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                        "Так не честно.");
+                        "Так нечестно.");
                     
                     _nastya.Relationship = 20;
                 }
                 else
                 {
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(0.64f, 2.71f), 
-                        "Постойте я не могу сражаться с Нубиком.");
+                        "Постойте, я не могу сражаться с Нубиком.");
                 
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
                         "Почему?");
@@ -261,20 +261,20 @@ public sealed class Fivfiv : Enemy
                 else if (_nastya.Relationship > 0)
                 {
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(-0.6723136f, 2.71f), 
-                        "Прости я не могу сражаться я дружу с Нубиком.", true);
+                        "Прости, я не могу сражаться: я дружу с Нубиком.", true);
                 
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                        "Ничего я и один справлюсь.");
+                        "Ничего, я и один справлюсь.");
                     
                     _sheep.Relationship = 20;
                 }
                 else
                 {
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(-0.6723136f, 2.71f), 
-                        "Простите я не могу сражаться я дружу с Нубиком.", true);
+                        "Простите, я не могу сражаться: я дружу с Нубиком.", true);
                 
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(0.64f, 2.71f), 
-                        "Ничего мы справимся.");
+                        "Ничего, мы справимся.");
                     
                     _sheep.Relationship = 20;
                 }

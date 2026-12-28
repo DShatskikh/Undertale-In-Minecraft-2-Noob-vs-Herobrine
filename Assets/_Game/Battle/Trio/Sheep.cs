@@ -52,7 +52,7 @@ public sealed class Sheep : Enemy
                 if (_nastya.IsActive)
                 {
                     yield return EnemyMessageBox.AwaitWriting(new Vector2(3.82f, 2.71f), 
-                        "Не волнуйся я справлюсь.");
+                        "Не волнуйся, я справлюсь.");
 
                     _nastya.enabled = true;
                 }

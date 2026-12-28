@@ -39,8 +39,6 @@ public sealed class Stats
     public float SpeedrunTime;
     public OpeningStage Opening;
     public bool IsCatOutroPending;
-    public GroxShowStage TheatreGrox;
-    public List<string> ClearedGroxLocations = new();
     
     /*
      * 0 - Начали игру
@@ -71,7 +69,7 @@ public sealed class Stats
      * 33 - Победили Fivfiv
      * 34 - Победили Nastya
      * 35 - Победили Sheep
-     * 36 - Победили Herobrine
+     * 36 - Херобрин: 1 — пощада, 2 — победа уроном, 3 — побег или поражение Нубика
      * 37 - Победили Героя
      * 40 - Сквидвард сбежал
      * 41 - Активровали головоломку 1 в Подземелье
@@ -79,6 +77,7 @@ public sealed class Stats
      * 43 - Активровали головоломку 3 в Подземелье (Которая у дверей)
      * 44 - Поговорили со снеговиком перед входом
      * 45 - Херобрин сбежал
+     * 46 - Херобрин порофлил над нами что мы умерли
      * 
      * 55 - Поговорили с разработчиком
      * 
@@ -89,6 +88,11 @@ public sealed class Stats
      * 99 - Спидран
      */
     public int[] Data = new int[100];
+
+    internal bool HasAdminTutorialCompletion =>
+        (Opening is OpeningStage.Spawn or OpeningStage.Prologue) || Data[70] == 2;
+
+    internal bool IsHerobrineDefeated => Data[36] is 1 or 2;
 
     internal bool IsInMenu
     {
@@ -104,7 +108,7 @@ public sealed class Stats
             MaxHP = 20,
             LevelName = "Home",
             Position = new Vector2(),
-            Money = 5,
+            Money = 10,
             Items = new []
             {
                 "Steak",
@@ -145,7 +149,7 @@ public sealed class Stats
             "Potion" => "Зелье Л.",
             "GoldApple" => "Зол.Яблк.",
             "Ads" => "Реклама",
-            "Ticket" => "<color=yellow>Забагованный билет</color>",
+            "Ticket" => "<color=yellow>6@лEt</color>",
             _ => null
         };
     }
@@ -190,12 +194,14 @@ public sealed class Stats
 
     public void Reset()
     {
+        var meta = Meta.Instance;
+        meta.IsCompleteAdminTutorial |= Instance.HasAdminTutorialCompletion;
         var items = Instance.Items;
         var money = Instance.Money;
         Instance = GetDefault();
         Instance.Items = items;
         Instance.Money = money;
-        Meta.Instance.ResetAnalytics();
+        meta.ResetAnalytics();
         SaveManager.Save();
     }
 }

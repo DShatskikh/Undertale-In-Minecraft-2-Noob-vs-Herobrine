@@ -16,6 +16,7 @@ public sealed class InputHint : MonoBehaviour
         else
         {
             Meta.Instance.IsCompleteTutorial = true;
+            SaveManager.Save();
         }
     }
 

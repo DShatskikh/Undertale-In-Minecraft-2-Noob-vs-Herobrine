@@ -117,6 +117,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -318,6 +331,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Bar Decorations_9
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 84
+        width: 11
+        height: 5
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ee94034ea5e73648a5065f1e1303275
+      internalID: -705833640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bar Decorations_10
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 84
+        width: 11
+        height: 8
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac6904d141d346b48988cd9a1ceee29b
+      internalID: 2046113999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -334,6 +391,7 @@ TextureImporter:
     nameFileIdTable:
       Bar Decorations_0: 8423514505582321996
       Bar Decorations_1: 3508287627156926519
+      Bar Decorations_10: 2046113999
       Bar Decorations_2: 7677847757750711663
       Bar Decorations_3: -7907491693801356144
       Bar Decorations_4: 540150127053990820
@@ -341,6 +399,7 @@ TextureImporter:
       Bar Decorations_6: 6889880114106325992
       Bar Decorations_7: 3214162019572113712
       Bar Decorations_8: -1781478163
+      Bar Decorations_9: -705833640
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
